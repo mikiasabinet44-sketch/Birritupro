@@ -119,9 +119,9 @@ export function verifyChain() {
 // Registration adapters
 // ---------------------------------------------------------------------------
 
-export interface RegistrationResult { ok: boolean; irn?: string; errors?: string[]; mode: "sandbox" | "mor" }
+export interface RegistrationResult { ok: boolean; irn?: string; qr?: string; errors?: string[]; mode: "sandbox" | "mor" | "provider" }
 export interface EInvoiceAdapter {
-  mode: "sandbox" | "mor";
+  mode: "sandbox" | "mor" | "provider";
   register(doc: { docNumber: string; payload: EInvoicePayload; chainHash: string }): Promise<RegistrationResult>;
 }
 
@@ -165,8 +165,39 @@ const morAdapter: EInvoiceAdapter = {
   },
 };
 
+/**
+ * Certified e-invoicing provider (for example DDD Invoices or Risit) sitting between the app and the Ministry's system.
+ * UNTESTED against any real provider: Ethiopia's technical specification was not final when this was written, so the
+ * request and response shapes below are a plain guess. When a provider gives you its documentation, change ONLY
+ * `buildProviderRequest` and `readProviderResponse`; the rest of the app does not care.
+ *   EINVOICE_MODE=provider  EINVOICE_PROVIDER_URL=https://...  EINVOICE_PROVIDER_KEY=...
+ */
+const buildProviderRequest = (doc: { docNumber: string; payload: EInvoicePayload; chainHash: string }) => ({ documentNumber: doc.docNumber, hash: doc.chainHash, document: doc.payload });
+function readProviderResponse(status: number, body: any): RegistrationResult {
+  const irn = body?.registrationNumber ?? body?.irn ?? body?.invoiceRegistrationNumber;
+  if (status >= 200 && status < 300 && irn) return { ok: true, irn: String(irn), qr: body?.qr ?? body?.qrCode ?? undefined, mode: "provider" };
+  const errs = Array.isArray(body?.errors) ? body.errors.map(String) : [body?.error ?? body?.message ?? `the provider answered ${status} without a registration number`];
+  return { ok: false, errors: errs, mode: "provider" };
+}
+const providerAdapter: EInvoiceAdapter = {
+  mode: "provider",
+  async register(doc) {
+    const url = process.env.EINVOICE_PROVIDER_URL, key = process.env.EINVOICE_PROVIDER_KEY;
+    if (!url || !key) return { ok: false, mode: "provider", errors: ["Provider mode needs EINVOICE_PROVIDER_URL and EINVOICE_PROVIDER_KEY to be set."] };
+    try {
+      const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}` }, body: JSON.stringify(buildProviderRequest(doc)), signal: AbortSignal.timeout(15000) });
+      let body: any = null;
+      try { body = await res.json(); } catch { /* not JSON */ }
+      return readProviderResponse(res.status, body);
+    } catch (e: any) {
+      return { ok: false, mode: "provider", errors: [`could not reach the provider: ${e?.name === "TimeoutError" ? "timed out" : e?.message ?? "network error"}`] };
+    }
+  },
+};
+
 export function getAdapter(): EInvoiceAdapter {
-  return process.env.EINVOICE_MODE === "mor" ? morAdapter : sandboxAdapter;
+  const m = process.env.EINVOICE_MODE;
+  return m === "mor" ? morAdapter : m === "provider" ? providerAdapter : sandboxAdapter;
 }
 
 export function qrFor(payload: EInvoicePayload, chainHash: string, irn: string | null) {

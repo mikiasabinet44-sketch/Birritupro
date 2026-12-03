@@ -48,6 +48,7 @@ async function slBills(el, view) {
       ${card("Sold today", `<span class="num">${slMoney(sum.total)}</span>`, `${sum.count} bill${sum.count === 1 ? "" : "s"} paid`)}
       ${card("Cash today", `<span class="num">${slMoney(cashToday)}</span>`, drawer.open ? "Drawer is open" : "Drawer is closed")}
       ${card("Bank & wallet", `<span class="num">${slMoney(otherToday)}</span>`, "Telebirr, CBE, BOA, card")}
+      ${card("Tax receipts", `<span class="num">${sum.unregistered.n}</span>`, sum.unregistered.n ? `paid bill${sum.unregistered.n === 1 ? "" : "s"} not registered yet` : "All paid bills are registered")}
       ${card("Open bills", `<span class="num">${slMoney(sum.open.total)}</span>`, `${sum.open.n} unpaid${sum.waiting.n ? ` · ${sum.waiting.n} waiting for a bank message` : ""}${sum.voids.n ? ` · ${sum.voids.n} voided today` : ""}`)}
     </div>
     ${own ? `<div class="panel"><div class="panel-body"><b>Your POS reports every sale here.</b>
@@ -78,15 +79,30 @@ async function slBills(el, view) {
           ${b.payment_method && !["cash", "card"].includes(b.payment_method) ? `<button class="btn btn-sm btn-primary" data-confirm="${b.id}" data-m="${b.payment_method}">I saw it arrive</button>` : ""}
           <button class="btn btn-sm btn-danger" data-void="${b.id}">Void</button></div>`,
       ]), "No open bills.")}</div></div>
+    ${sum.unregistered.n ? `<div class="notice notice-warn flex" style="gap:10px;align-items:center;flex-wrap:wrap"><span><b>${sum.unregistered.n} paid bill${sum.unregistered.n === 1 ? "" : "s"} (${slMoney(sum.unregistered.total)}) not registered as tax receipts.</b> Register them so each one has a registration number and QR code.</span><button class="btn btn-sm btn-primary" id="sl-regall">Register all</button></div>` : ""}
     <div class="panel"><div class="panel-head"><h3>Recent bills</h3></div>
-      <div class="table-wrap">${table(["Bill", "Table", "Total", "Paid with", "When", ""], recent.map((b) => [
+      <div class="table-wrap">${table(["Bill", "Table", "Total", "Paid with", "Tax receipt", "When", ""], recent.map((b) => [
         `<b>${esc(b.number)}</b>${b.source === "pos" ? `<div class="muted small">from POS</div>` : ""}`, esc(b.table_label ?? "—"),
         `<span class="num">${slMoney(b.total)}</span>`,
         b.status === "void" ? `${pill("Voided", "danger")}<div class="muted small">${esc(b.void_reason ?? "")}</div>` : esc(SL_LABEL[b.payment_method] ?? "—"),
+        b.status === "paid" ? (b.reg_irn ? `<button class="btn btn-sm" data-receipt="${b.id}">${pill(b.reg_mode === "sandbox" ? "Test number" : "Registered", b.reg_mode === "sandbox" ? "warn" : "ok")}</button>` : `<button class="btn btn-sm" data-register="${b.id}">Register</button>`) : "—",
         esc(slTime(b.paid_at ?? b.voided_at ?? b.created_at)),
         b.status === "paid" && b.payment_method === "cash" ? `<button class="btn btn-sm btn-danger" data-void="${b.id}">Void &amp; refund</button>` : "",
       ]), "No bills yet.")}</div></div>`;
 
+  el.querySelector("#sl-regall")?.addEventListener("click", async (ev) => {
+    ev.target.disabled = true;
+    try {
+      const r = await api("/sales/register-all", { method: "POST" });
+      toast(r.failed ? `${r.registered} registered, ${r.failed} failed: ${r.firstError}` : `${r.registered} receipt${r.registered === 1 ? "" : "s"} registered`, !!r.failed);
+      re();
+    } catch (e) { toast(e.message, true); ev.target.disabled = false; }
+  });
+  el.querySelectorAll("[data-register]").forEach((b) => (b.onclick = async () => {
+    try { const r = await api(`/sales/${b.dataset.register}/register`, { method: "POST" }); toast(`Registered · ${r.irn}`); re(); }
+    catch (e) { toast(e.message, true); }
+  }));
+  el.querySelectorAll("[data-receipt]").forEach((b) => (b.onclick = () => slReceipt(b.dataset.receipt)));
   el.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = async () => {
     try { await api("/sales/mode", { method: "POST", body: { mode: b.dataset.mode } }); SL.mode = b.dataset.mode; re(); } catch (e) { toast(e.message, true); }
   }));
@@ -293,4 +309,23 @@ async function slQr(el) {
     w.document.close();
     setTimeout(() => w.print(), 300);
   });
+}
+
+// ------------------------------------------------------------------ Tax receipt (print)
+
+async function slReceipt(id) {
+  const r = await api(`/sales/${id}/receipt`);
+  const p = r.payload;
+  const w = window.open("", "_blank");
+  if (!w) return toast("Allow pop-ups to print", true);
+  let qr = ""; try { qr = qrSvg(r.reg_qr, 4); } catch { qr = `<code>${esc(r.reg_qr ?? "")}</code>`; }
+  const rows = p.lines.map((l) => `<tr><td>${esc(l.description)}</td><td class="n">${l.qty}</td><td class="n">${esc(slMoney(l.total))}</td></tr>`).join("");
+  w.document.write(`<!doctype html><title>${esc(p.docNumber)}</title><style>body{font-family:system-ui,sans-serif;max-width:320px;margin:16px auto;font-size:13px}h1{font-size:16px;margin:0}table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:3px 0;text-align:left}.n{text-align:right}hr{border:0;border-top:1px dashed #888}.c{text-align:center}.t td{font-weight:700}small{color:#555}</style>
+    <div class="c"><h1>${esc(p.seller.name)}</h1><small>TIN ${esc(p.seller.tin)}${p.seller.vatRegNo ? " · VAT " + esc(p.seller.vatRegNo) : ""}<br>${esc(p.seller.branchName)}</small></div><hr>
+    <div>${esc(p.docNumber)} · ${esc(p.issueDate)}<br>${esc(p.buyer.name)}</div>
+    <table><tr><th>Item</th><th class="n">Qty</th><th class="n">Total</th></tr>${rows}</table><hr>
+    <table><tr><td>Net</td><td class="n">${esc(slMoney(p.totals.net))}</td></tr><tr><td>VAT</td><td class="n">${esc(slMoney(p.totals.vat))}</td></tr><tr class="t"><td>Total</td><td class="n">${esc(slMoney(p.totals.total))}</td></tr></table><hr>
+    <div class="c">${qr}<br><small>Registration no. ${esc(r.reg_irn ?? "not registered")}</small>${r.reg_mode === "sandbox" ? "<br><small><b>TEST NUMBER: no legal effect</b></small>" : ""}</div>`);
+  w.document.close();
+  setTimeout(() => w.print(), 300);
 }

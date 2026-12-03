@@ -12,7 +12,9 @@ einvoicesRouter.get("/mode", (_req, res) => {
   const a = getAdapter();
   res.json({
     mode: a.mode,
-    note: a.mode === "sandbox"
+    note: a.mode === "provider"
+      ? "Provider mode: documents are sent to your e-invoicing provider, which registers them with the Ministry of Revenues. Check that the provider is approved before relying on it."
+      : a.mode === "sandbox"
       ? "Sandbox: documents are validated locally and receive SBX- numbers that have no legal effect. Real IRN registration with the Ministry of Revenue is not connected."
       : "MoR mode selected, but the MoR adapter is not implemented yet - registration will fail until it is.",
   });
@@ -69,7 +71,7 @@ einvoicesRouter.post("/:id/register", async (req, res) => {
   runInTransaction(() => {
     db.prepare(
       `UPDATE einvoices SET status = 'registered', irn = ?, registration_mode = ?, registered_at = ?, qr_data = ?, submission_log = ? WHERE id = ?`
-    ).run(result.irn, result.mode, now, qrFor(payload, e.chain_hash, result.irn ?? null), JSON.stringify({ at: now, ok: true }), e.id);
+    ).run(result.irn, result.mode, now, result.qr ?? qrFor(payload, e.chain_hash, result.irn ?? null), JSON.stringify({ at: now, ok: true }), e.id);
 
     // A registered credit note is what actually reverses the sale: cancel the invoice and return its stock.
     if (e.doc_type === "credit_note") {

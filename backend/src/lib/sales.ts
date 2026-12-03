@@ -4,6 +4,8 @@ import { HttpError } from "./httpRouter.js";
 import { round2, todayStr } from "./branch.js";
 import { addMovement, getProduct, stockOnHand } from "./inventory.js";
 import { smartCategorize } from "./ai/learner.js";
+import { getAdapter, qrFor, canonicalJson, sha256, type EInvoicePayload } from "./einvoice.js";
+import { getSetting } from "../db/index.js";
 
 export const METHODS = ["cash", "telebirr", "cbe", "boa", "card"] as const;
 export type Method = (typeof METHODS)[number];
@@ -269,4 +271,41 @@ export function matchBillByReference(billId: string): boolean {
   settleBill(billId, PROVIDER_OF[ev[0].provider.toUpperCase()] ?? "card", { existingTransactionId: ev[0].transaction_id, paymentEventId: ev[0].id });
   db.prepare(`UPDATE payment_events SET bill_id = ? WHERE id = ?`).run(billId, ev[0].id);
   return true;
+}
+
+// ------------------------------------------------------------------ Tax registration of receipts
+
+/** The receipt as a tax document, built from a paid bill. */
+export function receiptPayload(billId: string): EInvoicePayload {
+  const bill = getBill(billId);
+  const br = db.prepare(`SELECT code, name FROM branches WHERE id = ?`).get(bill.branch_id) as { code: string; name: string };
+  const ls = db.prepare(`SELECT description, qty, unit_price, vat_rate FROM bill_lines WHERE bill_id = ?`).all(billId) as Array<{ description: string; qty: number; unit_price: number; vat_rate: number }>;
+  const lines = ls.map((l, i) => {
+    const gross = l.qty * l.unit_price;
+    const net = bill.prices_include_vat ? gross / (1 + l.vat_rate) : gross;
+    const vat = bill.prices_include_vat ? gross - net : gross * l.vat_rate;
+    return { n: i + 1, sku: null, description: l.description, qty: l.qty, unitPrice: round2(l.unit_price), vatRate: l.vat_rate, net: round2(net), vat: round2(vat), total: round2(net + vat) };
+  });
+  const sum = (k: "net" | "vat" | "total") => round2(lines.reduce((t, l) => t + l[k], 0));
+  return {
+    schema: "birritu-einvoice/1", docType: "invoice", docNumber: bill.number, issueDate: String(bill.paid_at ?? bill.created_at).slice(0, 10), currency: "ETB",
+    seller: { name: getSetting("company_name") ?? "", tin: getSetting("company_tin") ?? "", address: getSetting("company_address"), vatRegNo: getSetting("company_vat_reg_no"), branchCode: br.code, branchName: br.name },
+    buyer: { name: bill.customer_name || "Walk-in customer", tin: null },
+    lines, totals: { net: sum("net"), vat: sum("vat"), total: sum("total") }, reference: null,
+  };
+}
+
+/** Sends one paid bill to the e-invoicing system (sandbox, a provider, or the Ministry) and stores the registration number and QR. */
+export async function registerReceipt(billId: string): Promise<{ ok: boolean; irn?: string; errors?: string[]; mode: string }> {
+  const bill = getBill(billId);
+  if (bill.status !== "paid") throw new HttpError(409, "only a paid bill can be registered");
+  if (bill.reg_irn) return { ok: true, irn: bill.reg_irn, mode: bill.reg_mode };
+  if (!getSetting("company_name") || !getSetting("company_tin")) throw new HttpError(400, "set your business name and TIN in Branches & settings first");
+  const payload = receiptPayload(billId);
+  const hash = sha256(canonicalJson(payload));
+  const r = await getAdapter().register({ docNumber: bill.number, payload, chainHash: hash });
+  if (!r.ok) return { ok: false, errors: r.errors, mode: r.mode };
+  db.prepare(`UPDATE bills SET reg_irn = ?, reg_qr = ?, reg_mode = ?, registered_at = ? WHERE id = ?`)
+    .run(r.irn!, r.qr ?? qrFor(payload, hash, r.irn ?? null), r.mode, nowStr(), billId);
+  return { ok: true, irn: r.irn, mode: r.mode };
 }

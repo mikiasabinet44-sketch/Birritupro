@@ -2,7 +2,7 @@ import { createRouter, HttpError } from "../lib/httpRouter.js";
 import db, { runInTransaction, getSetting, setSetting } from "../db/index.js";
 import { branchOf, branchClause, writeBranch, round2, todayStr } from "../lib/branch.js";
 import { nanoid } from "../lib/id.js";
-import { createBill, settleBill, voidBill, openShift, expectedCash, drawerEvent, matchPaymentToBill, METHODS, type Method } from "../lib/sales.js";
+import { receiptPayload, registerReceipt, createBill, settleBill, voidBill, openShift, expectedCash, drawerEvent, matchPaymentToBill, METHODS, type Method } from "../lib/sales.js";
 
 export const salesRouter = createRouter();
 
@@ -107,9 +107,33 @@ salesRouter.get("/summary", (req, res) => {
   const open = db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS total FROM bills WHERE status = 'open'${bw}`).get(...bp) as any;
   const waiting = db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS total FROM bills WHERE status = 'open' AND payment_method IS NOT NULL AND payment_method != 'cash'${bw}`).get(...bp) as any;
   const voids = db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS total FROM bills WHERE status = 'void' AND voided_at LIKE ?${bw}`).get(`${day}%`, ...bp) as any;
+  const unreg = db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(total),0) AS t FROM bills WHERE status = 'paid' AND reg_irn IS NULL${bw}`).get(...bp) as any;
   const total = round2(byMethod.reduce((s, r) => s + r.total, 0));
   const count = byMethod.reduce((s, r) => s + r.n, 0);
-  res.json({ date: day, total, count, byMethod: byMethod.map((r) => ({ ...r, total: round2(r.total) })), open: { n: open.n, total: round2(open.total) }, waiting: { n: waiting.n, total: round2(waiting.total) }, voids: { n: voids.n, total: round2(voids.total) } });
+  res.json({ date: day, total, count, byMethod: byMethod.map((r) => ({ ...r, total: round2(r.total) })), open: { n: open.n, total: round2(open.total) }, waiting: { n: waiting.n, total: round2(waiting.total) }, voids: { n: voids.n, total: round2(voids.total) }, unregistered: { n: unreg.n, total: round2(unreg.t) } });
+});
+
+/** Register every paid bill that has no registration number yet (oldest first, at most 100 per call). */
+salesRouter.post("/register-all", async (req, res) => {
+  const branch = branchOf(req);
+  const rows = db.prepare(`SELECT id FROM bills WHERE status = 'paid' AND reg_irn IS NULL${branch ? " AND branch_id = ?" : ""} ORDER BY paid_at LIMIT 100`).all(...(branch ? [branch] : [])) as Array<{ id: string }>;
+  let done = 0, failed = 0, firstError: string | null = null;
+  for (const r of rows) {
+    const out = await registerReceipt(r.id);
+    if (out.ok) done++; else { failed++; firstError ??= out.errors?.[0] ?? "rejected"; if (failed >= 3) break; } // a systemic problem would fail every bill: stop early
+  }
+  res.json({ registered: done, failed, firstError, remaining: Math.max(0, rows.length - done) });
+});
+
+salesRouter.get("/:id/receipt", (req, res) => {
+  const b = db.prepare(`SELECT id, number, status, paid_at, payment_method, reg_irn, reg_qr, reg_mode FROM bills WHERE id = ?`).get(req.params.id) as any;
+  if (!b) throw new HttpError(404, "bill not found");
+  res.json({ ...b, payload: receiptPayload(b.id) });
+});
+
+salesRouter.post("/:id/register", async (req, res) => {
+  const out = await registerReceipt(req.params.id);
+  res.status(out.ok ? 200 : 422).json(out);
 });
 
 salesRouter.get("/:id", (req, res) => {
