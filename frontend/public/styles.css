@@ -620,9 +620,24 @@ html[lang="am"] body { font-family: "Noto Sans Ethiopic", Inter, -apple-system, 
 html[lang="am"] h1, html[lang="am"] h2, html[lang="am"] h3 { font-family: "Noto Sans Ethiopic", "Space Grotesk", Inter, sans-serif; letter-spacing: 0; }
 html[lang="am"] .nav-item span, html[lang="am"] .btn, html[lang="am"] .tab-btn, html[lang="am"] .pill { overflow-wrap: anywhere; }
 
-.month-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 12px 20px 0; }
-.month-btn { min-height: 38px; border: 1px solid var(--border); background: #fff; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--text); cursor: pointer; }
-.month-btn:hover:not(:disabled) { background: #eeebe2; }
-.month-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
-.month-btn:disabled { opacity: .4; cursor: not-allowed; }
-@media (max-width: 760px) { .month-grid { grid-template-columns: repeat(4, 1fr); padding: 12px 14px 0; } }
+.pick-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.pick { position: relative; }
+.pick-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); background: #fff; border-radius: 12px; font-size: 15px; color: var(--text); cursor: pointer; min-width: 92px; }
+#month-field { min-width: 170px; }
+.pick-field:focus-visible, .pick-m:focus-visible, .pick-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.pick-pop { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; background: #fff; border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: 0 10px 30px rgba(15, 43, 36, .18); overflow: hidden; min-width: 100%; }
+.pick-pop[hidden] { display: none; }
+.pick-pop-month { width: 290px; }
+.pick-item { display: block; width: 100%; padding: 10px 14px; border: 0; background: #fff; text-align: left; font-size: 15px; cursor: pointer; color: var(--text); }
+.pick-item:hover { background: #eeebe2; }
+.pick-item.active, .pick-m.active { background: #6b6b6b; color: #fff; font-weight: 700; }
+.pick-year { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; background: #f0eee7; font-size: 15px; }
+.pick-nav { width: 32px; height: 32px; border: 0; background: transparent; font-size: 20px; cursor: pointer; border-radius: 8px; color: var(--text); }
+.pick-nav:hover:not(:disabled) { background: #e2dfd4; } .pick-nav:disabled { opacity: .3; cursor: not-allowed; }
+.pick-months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 10px; }
+.pick-m { min-height: 40px; border: 0; background: transparent; border-radius: 8px; font-size: 14px; cursor: pointer; color: var(--text); }
+.pick-m:hover:not(:disabled) { background: #eeebe2; } .pick-m:disabled { opacity: .35; cursor: not-allowed; }
+.pick-foot { display: flex; justify-content: space-between; padding: 6px 14px 12px; }
+.pick-link { border: 0; background: none; color: var(--primary); font-size: 14px; cursor: pointer; padding: 4px 0; }
+.pick-link:hover { text-decoration: underline; }
+@media (max-width: 760px) { .panel-head:has(.pick-row) { flex-wrap: wrap; gap: 10px; } .pick-pop-month { width: min(290px, 86vw); } .pick-pop { right: auto; left: 0; } #month-field { min-width: 150px; } }
