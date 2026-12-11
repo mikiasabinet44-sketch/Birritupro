@@ -619,3 +619,10 @@ code { background: var(--surface-alt); border: 1px solid var(--border); border-r
 html[lang="am"] body { font-family: "Noto Sans Ethiopic", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
 html[lang="am"] h1, html[lang="am"] h2, html[lang="am"] h3 { font-family: "Noto Sans Ethiopic", "Space Grotesk", Inter, sans-serif; letter-spacing: 0; }
 html[lang="am"] .nav-item span, html[lang="am"] .btn, html[lang="am"] .tab-btn, html[lang="am"] .pill { overflow-wrap: anywhere; }
+
+.month-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 12px 20px 0; }
+.month-btn { min-height: 38px; border: 1px solid var(--border); background: #fff; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--text); cursor: pointer; }
+.month-btn:hover:not(:disabled) { background: #eeebe2; }
+.month-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+.month-btn:disabled { opacity: .4; cursor: not-allowed; }
+@media (max-width: 760px) { .month-grid { grid-template-columns: repeat(4, 1fr); padding: 12px 14px 0; } }

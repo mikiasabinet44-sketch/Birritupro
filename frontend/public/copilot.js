@@ -78,31 +78,64 @@ function sourcesBodyHtml(src) {
     <div class="src-dots" aria-hidden="true">${dots}</div>`;
 }
 
+const MONTH_KEYS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_YEARS = [2025, 2026];
+function monthName(i) {
+  const k = MONTH_KEYS[i];
+  return (window.I18N && window.I18N.lang === "am" && window.AM_MONTHS && window.AM_MONTHS[k]) || k;
+}
+
+function monthGridHtml(year, selected) {
+  const now = new Date().toISOString().slice(0, 7);
+  return MONTH_KEYS.map((_, i) => {
+    const p = `${year}-${String(i + 1).padStart(2, "0")}`;
+    const on = p === selected;
+    return `<button type="button" class="month-btn${on ? " active" : ""}" data-month="${p}" aria-pressed="${on}"${p > now ? " disabled" : ""}>${monthName(i)}</button>`;
+  }).join("");
+}
+
 function sourcesPanelHtml(src) {
+  const now = new Date().toISOString().slice(0, 7);
+  const selected = src.period === "all" ? "all" : src.period;
+  const year = selected === "all" ? Math.min(Math.max(+now.slice(0, 4), 2025), 2026) : +selected.slice(0, 4);
   return `<section class="panel" id="sources-panel" aria-labelledby="sources-title">
     <div class="panel-head"><h3 id="sources-title">Where your money comes from</h3>
-      <div class="tabs" role="group" aria-label="Period" style="margin:0">
-        <button type="button" class="tab-btn active" data-period="month" aria-pressed="true">This month</button>
-        <button type="button" class="tab-btn" data-period="all" aria-pressed="false">All time</button></div></div>
+      <div class="tabs" role="group" aria-label="Year" style="margin:0">
+        ${MONTH_YEARS.map((y) => `<button type="button" class="tab-btn${y === year && selected !== "all" ? " active" : ""}" data-year="${y}" aria-pressed="${y === year && selected !== "all"}">${y}</button>`).join("")}
+        <button type="button" class="tab-btn${selected === "all" ? " active" : ""}" data-period="all" aria-pressed="${selected === "all"}">All time</button></div></div>
+    <div class="month-grid" id="month-grid" role="group" aria-label="Month" data-year="${year}">${monthGridHtml(year, selected)}</div>
     <div class="panel-body" id="sources-body">${sourcesBodyHtml(src)}</div></section>`;
 }
 
 function bindSources(root) {
-  root.querySelectorAll("#sources-panel [data-period]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      root.querySelectorAll("#sources-panel [data-period]").forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-pressed", String(on));
-      });
-      const body = root.querySelector("#sources-body");
-      body.setAttribute("aria-busy", "true");
-      try {
-        const period = btn.dataset.period === "all" ? "all" : new Date().toISOString().slice(0, 7);
-        body.innerHTML = sourcesBodyHtml(await api(`/home/sources?period=${period}`));
-      } catch (err) { body.innerHTML = `<div class="empty">Couldn't load: ${esc(err.message)}</div>`; }
-      body.removeAttribute("aria-busy");
-    });
+  const panel = root.querySelector("#sources-panel");
+  if (!panel) return;
+  const grid = panel.querySelector("#month-grid");
+  const body = panel.querySelector("#sources-body");
+  let selected = panel.querySelector(".month-btn.active")?.dataset.month ?? (panel.querySelector('[data-period="all"].active') ? "all" : "");
+  let year = +grid.dataset.year;
+  const paintTabs = () => {
+    panel.querySelectorAll("[data-year]").forEach((b) => { if (b === grid) return; const on = selected !== "all" && +b.dataset.year === year; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+    const all = panel.querySelector('[data-period="all"]');
+    all.classList.toggle("active", selected === "all"); all.setAttribute("aria-pressed", String(selected === "all"));
+    grid.dataset.year = year; grid.innerHTML = monthGridHtml(year, selected);
+  };
+  const load = async () => {
+    body.setAttribute("aria-busy", "true");
+    try { body.innerHTML = sourcesBodyHtml(await api(`/home/sources?period=${selected}`)); }
+    catch (err) { body.innerHTML = `<div class="empty">Couldn't load: ${esc(err.message)}</div>`; }
+    body.removeAttribute("aria-busy");
+  };
+  panel.querySelectorAll(".tabs [data-year]").forEach((btn) => btn.addEventListener("click", () => {
+    year = +btn.dataset.year;
+    if (selected !== "all") { selected = `${year}-${selected.slice(5)}`; const now = new Date().toISOString().slice(0, 7); if (selected > now) selected = now.slice(0, 4) === String(year) ? now : `${year}-12`; load(); }
+    else { selected = `${year}-${new Date().toISOString().slice(5, 7)}`; if (selected > new Date().toISOString().slice(0, 7)) selected = `${year}-12`; load(); }
+    paintTabs();
+  }));
+  panel.querySelector('[data-period="all"]').addEventListener("click", () => { selected = "all"; paintTabs(); load(); });
+  grid.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-month]"); if (!b || b.disabled) return;
+    selected = b.dataset.month; year = +selected.slice(0, 4); paintTabs(); load();
   });
 }
 

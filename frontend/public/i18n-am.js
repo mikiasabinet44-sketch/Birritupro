@@ -5,7 +5,8 @@ window.AM_MONTHS = { Jan: "ጃንዋሪ", Feb: "ፌብሩዋሪ", Mar: "ማር�
   January: "ጃንዋሪ", February: "ፌብሩዋሪ", March: "ማርች", April: "ኤፕሪል", June: "ጁን", July: "ጁላይ", August: "ኦገስት", September: "ሴፕቴምበር", October: "ኦክቶበር", November: "ኖቬምበር", December: "ዲሴምበር" };
 window.AM_MONTHS_SHORT = { Jan: "ጃንዩ", Feb: "ፌብሩ", Mar: "ማርች", Apr: "ኤፕሪ", May: "ሜይ", Jun: "ጁን", Jul: "ጁላይ", Aug: "ኦገስ", Sep: "ሴፕቴ", Oct: "ኦክቶ", Nov: "ኖቬም", Dec: "ዲሴም" };
 window.AM_DAYS = { Mon: "ሰኞ", Tue: "ማክሰ", Wed: "ረቡዕ", Thu: "ሐሙስ", Fri: "ዓርብ", Sat: "ቅዳሜ", Sun: "እሑድ" };
-window.AM_DICT = window.AM_DICT || {};
+window.AM_DICT = window.AM_DICT || {
+  "Year": "ዓመት", "Month": "ወር",};
 Object.assign(window.AM_DICT, {
   // ---- shell and navigation
   "· All branches": "· ሁሉም ቅርንጫፎች", "all branches": "ሁሉም ቅርንጫፎች", "an unnamed sender": "ስም ከሌለው ላኪ", "unknown": "ያልታወቀ", "matched to invoice": "ከደረሰኝ ጋር ተዛምዷል", "Sandbox mode.": "የሙከራ ሁነታ።", "MoR mode.": "የገቢዎች ሚኒስቴር ሁነታ።", "Commercial Bank": "ንግድ ባንክ", "Amount (ETB, +income / -expense)": "መጠን (ብር፣ +ገቢ / -ወጪ)", "Language · ቋንቋ": "ቋንቋ · Language", "Claude is connected": "Claude ተገናኝቷል",
