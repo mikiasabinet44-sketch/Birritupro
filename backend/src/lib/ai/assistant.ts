@@ -286,7 +286,7 @@ export async function askAssistant(question: string, branchId: string | null): P
     const answer = await llmComplete(
       "You are the bookkeeping assistant inside an Ethiopian SME accounting app. Answer ONLY from the JSON books snapshot provided. " +
         "If the snapshot does not contain what is needed, say so plainly instead of guessing. Amounts are in ETB. Be concise (under 150 words), " +
-        "lead with the answer, and mention which branch/period you are describing. Do not give legal or tax-filing advice; point to a qualified accountant for that.",
+        "lead with the answer, and mention which branch/period you are describing. If the question is written in Amharic, answer in Amharic (Ge'ez script). Do not give legal or tax-filing advice; point to a qualified accountant for that.",
       `Books snapshot (JSON):\n${JSON.stringify(snapshot)}\n\nQuestion: ${question}`
     );
     return { mode: "llm", answer: answer.trim(), scope: String(snapshot.scope), note: `Answered by ${llmModel()} from a summary of your books.` };

@@ -176,7 +176,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); o
 .notice-warn { background: var(--warn-soft); border-color: #f0d49b; color: #5c3100; }
 code { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: 13px; }
 .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-#branch-select { min-height: 44px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); font-size: 14px; font-weight: 500; width: auto; }
+#lang-select, #branch-select { min-height: 44px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); font-size: 14px; font-weight: 500; width: auto; }
 .sidebar nav { overflow-y: auto; }
 
 /* Phones and narrow windows: the sidebar becomes a compact header with a scrolling menu. */
@@ -351,6 +351,7 @@ code { background: var(--surface-alt); border: 1px solid var(--border); border-r
   .topbar-right { flex-wrap: wrap; gap: 8px; min-width: 0; }
   .topbar > .topbar-right { flex: 1; justify-content: flex-end; }
   #branch-select { min-height: 40px; max-width: 150px; padding: 0 10px; }
+  #lang-select { min-height: 40px; padding: 0 8px; }
   #page-actions { order: 9; flex: 0 0 100%; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 2px; }
   #page-actions:empty { display: none; }
   #page-actions .btn { white-space: nowrap; flex: none; }
@@ -428,6 +429,7 @@ code { background: var(--surface-alt); border: 1px solid var(--border); border-r
   .topbar { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: 8px; gap: 8px; }
   .topbar h1 { font-size: 18px; }
   #branch-select { min-height: 36px; font-size: 13px; max-width: 128px; }
+  #lang-select { min-height: 36px; font-size: 13px; max-width: 96px; }
   .notif-btn { width: 38px; height: 38px; }
   .view { padding: 10px 12px calc(84px + env(safe-area-inset-bottom)); }
   .grid-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -612,3 +614,8 @@ code { background: var(--surface-alt); border: 1px solid var(--border); border-r
 .act-card ul { margin: 6px 0 10px; padding-left: 18px; font-size: 13px; line-height: 1.5; }
 .act-btns { display: flex; gap: 8px; }
 .chips-inline { margin-top: 10px; }
+
+/* Amharic: Ethiopic script needs a little more line height, and long words should wrap rather than overflow. */
+html[lang="am"] body { font-family: "Noto Sans Ethiopic", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
+html[lang="am"] h1, html[lang="am"] h2, html[lang="am"] h3 { font-family: "Noto Sans Ethiopic", "Space Grotesk", Inter, sans-serif; letter-spacing: 0; }
+html[lang="am"] .nav-item span, html[lang="am"] .btn, html[lang="am"] .tab-btn, html[lang="am"] .pill { overflow-wrap: anywhere; }

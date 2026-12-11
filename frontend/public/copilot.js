@@ -134,7 +134,7 @@ function askBarHtml() {
 
 function bindHomeCopilot(root) {
   root.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => navigate(b.dataset.go)));
-  root.querySelectorAll("[data-ask]").forEach((b) => b.addEventListener("click", () => openCopilot(b.dataset.ask)));
+  root.querySelectorAll("[data-ask]").forEach((b) => b.addEventListener("click", () => openCopilot(b.dataset.ask, true)));
   const f = root.querySelector("#home-ask");
   if (f) f.addEventListener("submit", (e) => { e.preventDefault(); const i = f.querySelector("input"); const q = i.value.trim(); i.value = ""; if (q) openCopilot(q); });
 }
@@ -176,7 +176,7 @@ function buildCopilot() {
   });
   panel.querySelector("#copilot-log").addEventListener("click", (e) => {
     const go = e.target.closest("[data-go]"); if (go) { navigate(go.dataset.go); if (window.innerWidth < 860) closeCopilot(); return; }
-    const ask = e.target.closest("[data-ask]"); if (ask) askCopilot(ask.dataset.ask);
+    const ask = e.target.closest("[data-ask]"); if (ask) askCopilot(ask.dataset.ask, true);
   });
   const sel = document.getElementById("branch-select");
   if (sel) sel.addEventListener("change", () => { Copilot.briefing = null; if (!panel.hidden) { loadBriefing(); } });
@@ -201,7 +201,7 @@ function renderCopilotLog() {
   const log = document.getElementById("copilot-log");
   if (!log) return;
   const msgs = Copilot.log.map((m) => {
-    if (m.role === "user") return `<div class="msg msg-user"><div class="bubble">${esc(m.text)}</div></div>`;
+    if (m.role === "user") return `<div class="msg msg-user"><div class="bubble">${esc(m.chip && window.t ? window.t(m.text) : m.text)}</div></div>`;
     const t = m.table && m.table.rows && m.table.rows.length
       ? `<div class="bubble-table">${table(m.table.columns, m.table.rows.map((row) => row.map((c) => esc(c))))}</div>` : "";
     const act = m.action && !m.resolved ? `<div class="act-card"><b>${esc(m.action.title)}</b><ul>${m.action.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
@@ -217,9 +217,9 @@ function renderCopilotLog() {
   log.scrollTop = log.scrollHeight;
 }
 
-async function askCopilot(q) {
+async function askCopilot(q, chip) {
   buildCopilot();
-  Copilot.log.push({ role: "user", text: q });
+  Copilot.log.push({ role: "user", text: q, chip: !!chip });
   const pending = { role: "bot", pending: true, text: "" };
   Copilot.log.push(pending);
   renderCopilotLog();
@@ -237,7 +237,7 @@ async function askCopilot(q) {
   renderCopilotLog();
 }
 
-function openCopilot(question) {
+function openCopilot(question, chip) {
   buildCopilot();
   const panel = document.getElementById("copilot-panel");
   const launch = document.getElementById("copilot-launch");
@@ -245,7 +245,7 @@ function openCopilot(question) {
   launch.setAttribute("aria-expanded", "true");
   launch.classList.add("is-open");
   if (!Copilot.briefing) loadBriefing(); else renderCopilotLog();
-  if (question) askCopilot(question); else document.getElementById("copilot-q").focus();
+  if (question) askCopilot(question, chip); else document.getElementById("copilot-q").focus();
 }
 
 function closeCopilot() {

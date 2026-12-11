@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Pay</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600&display=swap">
 <style>
   :root { --bg:#F6F4EE; --card:#fff; --ink:#15231f; --muted:#5d6b66; --line:#e3dfd2; --green:#0F5C4A; --amber:#E8A33D; --red:#B3402A; }
   @media (prefers-color-scheme: dark) { :root { --bg:#0d1a16; --card:#14251f; --ink:#e8f1ed; --muted:#9db2aa; --line:#25382f; --green:#35b08b; } }
@@ -14,6 +15,8 @@
   header { display:flex; align-items:center; gap:10px; padding:8px 2px 16px; }
   .logo { width:36px; height:36px; border-radius:10px; background:var(--amber); color:#0F2B24; display:grid; place-items:center; font-weight:800; }
   header b { font-size:17px; }
+  #lang-select { margin-left:auto; width:auto; padding:8px 10px; font-size:14px; }
+  html[lang="am"] body { font-family:"Noto Sans Ethiopic",system-ui,sans-serif; line-height:1.6; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:14px; }
   h1 { font-size:22px; margin:0 0 4px; }
   .muted { color:var(--muted); font-size:14px; }
@@ -42,9 +45,13 @@
 </head>
 <body>
 <main>
-  <header><div class="logo">B</div><b id="biz">Pay</b></header>
+  <header><div class="logo">B</div><b id="biz">Pay</b><select id="lang-select" data-lang-select aria-label="Language" title="Language · ቋንቋ"><option value="en">English</option><option value="am">አማርኛ</option></select></header>
   <div id="root"><div class="card center muted">Loading…</div></div>
 </main>
+<script src="/i18n-am.js"></script>
+<script src="/i18n-am-b.js"></script>
+<script src="/i18n-am-patterns.js"></script>
+<script src="/i18n.js"></script>
 <script>
 (function () {
   "use strict";

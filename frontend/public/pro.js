@@ -228,7 +228,7 @@ async function renderAI(view) {
     <div class="notice ${status.llmEnabled ? "" : "notice-warn"}">
       ${status.llmEnabled
         ? `<b>Claude is connected</b> (${esc(status.model)}). Questions send a compact summary of your figures — not raw SMS text or bank references — to Anthropic.`
-        : `<b>Offline mode.</b> No <code>ANTHROPIC_API_KEY</code> is set, so answers come from built-in rules and statistics. Add the key on your host to enable Claude for chat and low-confidence categorisation.`}
+        : `<b>Offline mode.</b> <code>ANTHROPIC_API_KEY</code> is not set, so answers come from built-in rules and statistics. Add the key on your host to enable Claude for chat and low-confidence categorisation.`}
       · The app has learned ${status.learnedWordCategoryPairs} word→category pair(s) from your confirmations.
     </div>
 

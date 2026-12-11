@@ -25,7 +25,7 @@ function buildTabbar() {
     const tab = (el) => {
       const r = el.dataset.route, on = el.classList.contains("active");
       const b = badgeOf(el);
-      return `<button type="button" class="tab${on ? " active" : ""}" data-go="${r}"${on ? ' aria-current="page"' : ""}>${el.querySelector("svg")?.outerHTML ?? ""}<span>${esc(TAB_LABELS[r] ?? el.textContent.trim())}</span>${b ? `<i class="tab-badge">${esc(b.replace(" low", ""))}</i>` : ""}</button>`;
+      return `<button type="button" class="tab${on ? " active" : ""}" data-go="${r}"${on ? ' aria-current="page"' : ""}>${el.querySelector("svg")?.outerHTML ?? ""}<span>${esc(TAB_LABELS[r] ?? el.textContent.trim())}</span>${b ? `<i class="tab-badge">${esc(String(parseInt(b, 10) || b.replace(" low", "")))}</i>` : ""}</button>`;
     };
     const main = TAB_MAIN.map((id) => all.find((e) => e.dataset.route === id)).filter(Boolean);
     const rest = all.filter((e) => !TAB_MAIN.includes(e.dataset.route));

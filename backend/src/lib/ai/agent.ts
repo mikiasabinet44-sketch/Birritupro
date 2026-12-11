@@ -10,6 +10,7 @@ import { smartCategorize } from "./learner.js";
 import { applyPaymentToInvoice } from "../payments.js";
 import { voidBill, settleBill, drawerEvent, openShift, expectedCash, matchPaymentToBill, METHODS, type Method } from "../sales.js";
 import { llmConfigured } from "./llm.js";
+import { isAmharic, fromAmharic } from "./amharic.js";
 
 export interface Pending { kind: ActionKind; params: Record<string, any>; missing: string }
 export interface ActionProposal { kind: ActionKind; params: Record<string, any>; title: string; details: string[] }
@@ -278,7 +279,9 @@ function findBranchWord(ql: string): boolean {
 // ---------------------------------------------------------------- Entry point
 
 export async function converse(question: string, ctx: Ctx, branchId: string | null): Promise<AgentReply> {
-  const q = clean(question);
+  const spoken = clean(question);
+  const amharic = isAmharic(spoken);
+  const q = amharic ? clean(fromAmharic(spoken)) : spoken; // Amharic is rewritten into the English words the rules know
   const ql = q.toLowerCase();
   const keep = (c: Ctx = {}): Ctx => ({ lastQ: ctx.lastQ, ...c });
   const scopeName = branchId ? ((db.prepare(`SELECT name FROM branches WHERE id = ?`).get(branchId) as any)?.name ?? "this branch") : "all branches";
@@ -345,7 +348,7 @@ export async function converse(question: string, ctx: Ctx, branchId: string | nu
   if (out) return { ...out, context: keep({ lastQ: effective }), followUps: (out.followUps ?? followUpsFor(el)) };
 
   // 6. Everything else: the built-in rules, or a language model when a key exists.
-  const r = llmConfigured() ? await askAssistant(effective, branchId) : answerOffline(effective, branchId);
+  const r = llmConfigured() ? await askAssistant(amharic ? spoken : effective, branchId) : answerOffline(effective, branchId);
   if (r.table?.columns?.[0] === "Example questions") {
     return reply({ answer: "I'm not sure I understood that. Do you mean one of these?", choices: HELP.slice(0, 5) }, keep(), r.scope);
   }

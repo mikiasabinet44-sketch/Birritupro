@@ -33,12 +33,16 @@
     <main class="main">
       <header class="topbar">
         <h1 id="page-title">Dashboard</h1>
-        <div class="topbar-right"><select id="branch-select" aria-label="Branch"><option value="all">All branches</option></select><div id="page-actions" class="topbar-right"></div></div>
+        <div class="topbar-right"><select id="lang-select" data-lang-select aria-label="Language" title="Language · ቋንቋ"><option value="en">English</option><option value="am">አማርኛ</option></select><select id="branch-select" aria-label="Branch"><option value="all">All branches</option></select><div id="page-actions" class="topbar-right"></div></div>
       </header>
       <div id="view" class="view"></div>
     </main>
   </div>
   <div id="toast" class="toast hidden"></div>
+  <script src="/i18n-am.js"></script>
+  <script src="/i18n-am-b.js"></script>
+  <script src="/i18n-am-patterns.js"></script>
+  <script src="/i18n.js"></script>
   <script src="/qr.js"></script>
   <script src="/pro.js"></script>
   <script src="/copilot.js"></script>
