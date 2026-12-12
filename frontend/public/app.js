@@ -245,9 +245,10 @@ async function renderTransactions(view) {
   document.getElementById("page-actions").innerHTML = `<button class="btn btn-primary" id="add-txn">+ Add transaction</button>`;
 
   const prov = window.TXN_PROVIDER || "";
+  { const ph = document.getElementById("period-host"); if (ph) ph.hidden = !!prov; } // the month filter applies to the all-transactions list only
   const txns = prov ? [] : Period.filter(await api("/transactions"), "date");
   const tabsHtml = `<div class="pocket-tabs" role="tablist">${[["", "All transactions"], ["CBE", "Commercial Bank"], ["TELEBIRR", "Telebirr"], ["BOA", "Bank of Abyssinia"]]
-    .map(([k, l]) => `<button type="button" role="tab" aria-selected="${prov === k}" class="pocket-tab${prov === k ? " on" : ""}${k ? " pt-" + k.toLowerCase() : ""}" data-prov="${k}">${l}</button>`).join("")}</div>`;
+    .map(([k, l]) => `<button type="button" role="tab" aria-selected="${prov === k}" class="pocket-tab${prov === k ? " on" : ""}${k ? " pt-" + k.toLowerCase() : ""}" data-prov="${k}">${k ? `<img class="pt-logo" src="/logos/${k.toLowerCase()}.png" alt="" onerror="this.remove()">` : ""}${l}</button>`).join("")}</div>`;
   const bindTabs = () => view.querySelectorAll("[data-prov]").forEach((b) => (b.onclick = () => { window.TXN_PROVIDER = b.dataset.prov; renderTransactions(view); }));
   if (prov) {
     document.getElementById("page-actions").innerHTML = `<button class="btn" id="pocket-refresh">Refresh</button>`;
@@ -271,7 +272,7 @@ async function renderTransactions(view) {
       let last = "";
       el.innerHTML = items.map((t) => {
         const h = day(t.at) === last ? "" : `<div class="pk-day">${esc(last = day(t.at))}</div>`;
-        return `${h}<div class="pk-row"><span class="pk-badge pk-${prov.toLowerCase()}">${esc(d.label.slice(0, 3))}</span>
+        return `${h}<div class="pk-row"><span class="pk-badge pk-${prov.toLowerCase()}"><img src="/logos/${prov.toLowerCase()}.png" alt="" onerror="this.remove()"><i>${esc(d.label.slice(0, 3))}</i></span>
           <div class="pk-mid"><b>${esc(t.name)}</b><div class="muted small">${t.amount >= 0 ? "Received" : "Paid out"} · ${esc(tm(t.at))}${t.reference ? " · ref " + esc(t.reference) : ""}${t.status === "pending" ? " · needs review" : ""}${t.invoice ? " · matched to invoice" : ""}</div></div>
           <div class="pk-amt ${t.amount >= 0 ? "pk-in" : "pk-out"}">${t.amount >= 0 ? "+" : "−"}${fmt(Math.abs(t.amount))}</div></div>`;
       }).join("");

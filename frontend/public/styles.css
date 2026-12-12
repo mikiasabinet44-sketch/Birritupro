@@ -202,7 +202,7 @@ code { background: var(--surface-alt); border: 1px solid var(--border); border-r
 .src-legend li { display: flex; align-items: center; gap: 8px; }
 .src-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .src-cbe { background: #6b2d8b; color: #fff; }      /* CBE: purple */
-.src-tele { background: #1f7a3d; color: #fff; }     /* Telebirr: green */
+.src-tele { background: #0099de; color: #fff; }     /* Telebirr: blue */
 .src-boa { background: #f2c230; color: #14201b; }   /* BOA: yellow (dark text for contrast) */
 .src-other { background: #6f6a58; color: #fff; }
 .src-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
@@ -314,7 +314,7 @@ code { background: var(--surface-alt); border: 1px solid var(--border); border-r
   color: var(--wc-ink, #fff); background: linear-gradient(135deg, var(--wc-a), var(--wc-b)); box-shadow: 0 6px 18px rgba(15, 43, 36, 0.14); }
 .src-card.wc::after { content: ""; position: absolute; right: -50px; top: -50px; width: 170px; height: 170px; border-radius: 50%; background: rgba(255,255,255,0.12); pointer-events: none; }
 .src-card.wc.src-cbe { --wc-a: #7b3a9c; --wc-b: #4b1d68; --wc-ink: #fff; }
-.src-card.wc.src-tele { --wc-a: #2a9a52; --wc-b: #15612f; --wc-ink: #fff; }
+.src-card.wc.src-tele { --wc-a: #2fb4ee; --wc-b: #0877b5; --wc-ink: #fff; }
 .src-card.wc.src-boa { --wc-a: #f7d04a; --wc-b: #e2aa14; --wc-ink: #1d1a08; }
 .src-card.wc.src-other { --wc-a: #7f7a66; --wc-b: #54503f; --wc-ink: #fff; }
 .wc > * { position: relative; z-index: 1; }
@@ -544,7 +544,7 @@ code { background: var(--surface-alt); border: 1px solid var(--border); border-r
 .pocket-tab, .pf { flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
 .pocket-tab.on, .pf.on { background: #0f2b24; border-color: #0f2b24; color: #fff; }
 .pocket-hero { border-radius: 20px; padding: 22px; color: #fff; text-align: center; margin-bottom: 14px; background: linear-gradient(135deg, #7b3a9c, #4b1d68); }
-.pocket-hero.pk-telebirr { background: linear-gradient(135deg, #2a9a52, #15612f); }
+.pocket-hero.pk-telebirr { background: linear-gradient(135deg, #2fb4ee, #0877b5); }
 .pocket-hero.pk-boa { background: linear-gradient(135deg, #f7d04a, #e2aa14); color: #1d1a08; }
 .pk-logo { width: 52px; height: 52px; margin: 0 auto 8px; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; font-weight: 800; color: #4b1d68; }
 .pk-logo img { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); object-fit: contain; background: #fff; }
@@ -559,7 +559,7 @@ code { background: var(--surface-alt); border: 1px solid var(--border); border-r
 .pk-day { margin: 16px 2px 6px; font-weight: 700; font-size: 14px; }
 .pk-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
 .pk-badge { flex: none; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 12px; background: #7b3a9c; }
-.pk-badge.pk-telebirr { background: #2a9a52; } .pk-badge.pk-boa { background: #e2aa14; color: #1d1a08; }
+.pk-badge.pk-telebirr { background: #0099de; } .pk-badge.pk-boa { background: #e2aa14; color: #1d1a08; }
 .pk-mid { flex: 1; min-width: 0; overflow-wrap: anywhere; } .pk-amt { font-weight: 700; white-space: nowrap; }
 @media (max-width: 700px) { .pocket-stats { grid-template-columns: repeat(2, 1fr); } .pk-big { font-size: 32px; } }
 
@@ -656,3 +656,17 @@ html[lang="am"] .nav-item span, html[lang="am"] .btn, html[lang="am"] .tab-btn, 
 .src-hold-chip { background: rgba(255, 255, 255, .16); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
 .src-hold-note { font-size: 12px; opacity: .8; line-height: 1.45; }
 @media (max-width: 760px) { .src-hero { grid-template-columns: 1fr; } .src-hold-num { font-size: 26px; } }
+
+/* Provider logos on the Money in & out tabs and rows, and the balance line on the cards */
+.pocket-tab { display: inline-flex; align-items: center; gap: 8px; }
+.pt-logo { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; background: #fff; flex: none; }
+.pocket-tab.on.pt-cbe { background: #6b2f86; border-color: #6b2f86; }
+.pocket-tab.on.pt-telebirr { background: #0877b5; border-color: #0877b5; }
+.pocket-tab.on.pt-boa { background: #e2aa14; border-color: #e2aa14; color: #1d1a08; }
+.pk-badge { position: relative; overflow: hidden; }
+.pk-badge img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.pk-badge i { font-style: normal; }
+.wc-balance { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font-size: 14px; }
+.wc-balance span:first-child { opacity: .85; }
+.wc-balance b { font-family: "Space Grotesk", sans-serif; font-size: 20px; letter-spacing: -0.01em; }
+.wc-balance .wc-bal-none { font-family: inherit; font-size: 13px; font-weight: 500; opacity: .8; }
