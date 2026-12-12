@@ -1,3 +1,4 @@
+import { parsePeriod, nextDay } from "../lib/period.js";
 import { createRouter } from "../lib/httpRouter.js";
 import db from "../db/index.js";
 import { branchOf, branchName, round2, todayStr } from "../lib/branch.js";
@@ -31,15 +32,18 @@ analyticsRouter.get("/", (req, res) => {
   const bp = b ? [b] : [];
   const rangeParam = req.query.get("range") ?? "6";
   // range = 1|3|6|12|all (counted back from today) or YYYY-MM (that one calendar month).
-  const pickedMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(rangeParam) ? rangeParam : null;
+  const win = /^\d/.test(rangeParam) && /\D/.test(rangeParam) ? parsePeriod(rangeParam) : null;
+  const picked = win && win !== "all" ? win : null;
+  const pickedMonth = picked ? rangeParam : null;
   const months = pickedMonth ? 1 : rangeParam === "all" ? 0 : Math.min(Math.max(parseInt(rangeParam, 10) || 6, 1), 24);
 
-  const now = pickedMonth ? new Date(`${pickedMonth}-01T00:00:00Z`) : new Date();
-  // Exclusive upper bound: the day after the picked month, or "no limit".
-  const end = pickedMonth ? monthStart(now, -1) : "9999-12-31";
+  // For a picked window the monthly chart ends in the month the window ends in.
+  const now = picked ? new Date(`${picked.to.slice(0, 7)}-01T00:00:00Z`) : new Date();
+  // Exclusive upper bound: the day after the picked window, or "no limit".
+  const end = picked ? nextDay(picked.to) : "9999-12-31";
   const today = todayStr();
-  const start = months === 0 ? "0000-01-01" : monthStart(now, months - 1);
-  const prevStart = months === 0 ? null : monthStart(now, 2 * months - 1);
+  const start = picked ? picked.from : months === 0 ? "0000-01-01" : monthStart(now, months - 1);
+  const prevStart = picked ? new Date(Date.parse(picked.from) - (Date.parse(end) - Date.parse(picked.from))).toISOString().slice(0, 10) : months === 0 ? null : monthStart(now, 2 * months - 1);
   const prevEnd = months === 0 ? null : start; // exclusive
 
   const sums = (from: string, to: string | null) => {

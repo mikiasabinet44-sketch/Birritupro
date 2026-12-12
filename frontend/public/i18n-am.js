@@ -6,6 +6,9 @@ window.AM_MONTHS = { Jan: "ጃንዋሪ", Feb: "ፌብሩዋሪ", Mar: "ማር�
 window.AM_MONTHS_SHORT = { Jan: "ጃንዩ", Feb: "ፌብሩ", Mar: "ማርች", Apr: "ኤፕሪ", May: "ሜይ", Jun: "ጁን", Jul: "ጁላይ", Aug: "ኦገስ", Sep: "ሴፕቴ", Oct: "ኦክቶ", Nov: "ኖቬም", Dec: "ዲሴም" };
 window.AM_DAYS = { Mon: "ሰኞ", Tue: "ማክሰ", Wed: "ረቡዕ", Thu: "ሐሙስ", Fri: "ዓርብ", Sat: "ቅዳሜ", Sun: "እሑድ" };
 window.AM_DICT = window.AM_DICT || {
+  "Money you have now · all banks combined": "አሁን ያለዎት ገንዘብ · የሁሉም ባንኮች ድምር",
+  "From the latest bank message of each account.": "ከእያንዳንዱ ሒሳብ የመጨረሻ የባንክ መልእክት የተወሰደ።",
+  "Appears once a bank message that includes your balance arrives.": "ቀሪ ሂሳብ የያዘ የባንክ መልእክት ሲደርስ ይታያል።",
   "Year": "ዓመት", "Month": "ወር",};
 Object.assign(window.AM_DICT, {
   // ---- shell and navigation

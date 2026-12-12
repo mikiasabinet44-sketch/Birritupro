@@ -191,7 +191,7 @@ async function renderDashboard(view) {
   ]);
   // The money-source and briefing panels are extras: if they fail, the rest of Home still loads.
   const [src, brief] = await Promise.all([
-    api("/home/sources").catch(() => null),
+    api(`/home/sources?period=${Period.currentPeriod()}`).catch(() => null),
     api("/home/briefing").catch(() => null),
   ]);
 

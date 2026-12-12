@@ -2,6 +2,7 @@
 // a carried part that has its own translation (a bank, a period, "today") is translated too.
 // Order matters: the first pattern that fits wins, so the more specific ones come first.
 window.AM_PATTERNS = [
+  ["No balance message yet for {x}.", "ለ{x} ገና የቀሪ ሂሳብ መልእክት አልደረሰም።"],
   // ---- Home: briefing and alerts
   ["{n} things need your attention.", "{n} ነገሮች ትኩረትዎን ይሻሉ።"],
   ["{n} thing needs your attention.", "{n} ነገር ትኩረትዎን ይሻል።"],

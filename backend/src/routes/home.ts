@@ -4,6 +4,7 @@ import { branchOf, branchClause, branchName } from "../lib/branch.js";
 import { reorderSuggestions } from "../lib/ai/reorder.js";
 import { detectAnomalies } from "../lib/ai/anomalies.js";
 import { PROVIDERS } from "../lib/accounts.js";
+import { parsePeriod } from "../lib/period.js";
 
 export const homeRouter = createRouter();
 
@@ -13,16 +14,17 @@ const LABELS: Record<string, string> = { CBE: "CBE", TELEBIRR: "Telebirr", BOA: 
 /**
  * Where the money came from: money in and out per payment channel (CBE, Telebirr, BOA ...),
  * from the parsed payment messages / API payments, plus everything entered by hand.
- * ?period=YYYY-MM (default: this month) or ?period=all
+ * ?period=YYYY-MM (default: this month), ?period=YYYY-MM-DD..YYYY-MM-DD or ?period=all
  */
 homeRouter.get("/sources", (req, res) => {
   const requested = req.query.get("period");
   const period = requested ?? new Date().toISOString().slice(0, 7);
-  if (period !== "all" && !/^\d{4}-\d{2}$/.test(period)) throw new HttpError(400, "period must be YYYY-MM or 'all'");
+  const win = parsePeriod(period);
+  if (!win) throw new HttpError(400, "period must be YYYY-MM, YYYY-MM-DD..YYYY-MM-DD or 'all'");
 
   const bc = branchClause(req);
-  const pw = period === "all" ? "" : " AND substr(received_at,1,7) = ?";
-  const pp = period === "all" ? [] : [period];
+  const pw = win === "all" ? "" : " AND substr(received_at,1,10) >= ? AND substr(received_at,1,10) <= ?";
+  const pp = win === "all" ? [] : [win.from, win.to];
 
   const rows = db.prepare(
     `SELECT provider,
@@ -47,7 +49,7 @@ homeRouter.get("/sources", (req, res) => {
      GROUP BY name ORDER BY total DESC LIMIT 3`
   );
 
-  const tw = period === "all" ? "" : " AND substr(date,1,7) = ?";
+  const tw = win === "all" ? "" : " AND substr(date,1,10) >= ? AND substr(date,1,10) <= ?";
   const other = db.prepare(
     `SELECT COALESCE(SUM(amount), 0) AS inflow, COUNT(*) AS n FROM transactions
      WHERE amount > 0 AND source != 'sms_payment'${tw}${bc.sql}`
@@ -75,9 +77,25 @@ homeRouter.get("/sources", (req, res) => {
   const totalIn = round2(sources.reduce((s, x) => s + x.inflow, 0) + otherIn);
   const share = (v: number) => (totalIn > 0 ? Math.round((v / totalIn) * 1000) / 10 : 0);
 
+  // Money held now: the balance in the newest bank message of each account, added together.
+  const balRows = db.prepare(
+    `SELECT provider, balance_after AS bal, received_at AS at FROM payment_events
+     WHERE parsed_ok = 1 AND balance_after IS NOT NULL AND verification_status NOT IN ('duplicate','rejected','unparsed')${bc.sql}
+     ORDER BY received_at DESC, created_at DESC`
+  ).all(...bc.params) as any[];
+  const latestBal = new Map<string, { bal: number; at: string }>();
+  for (const r of balRows) if (!latestBal.has(r.provider)) latestBal.set(r.provider, { bal: r.bal, at: r.at });
+  const accounts = sources.map((s) => ({ provider: s.provider, label: s.label, balance: latestBal.has(s.provider) ? round2(latestBal.get(s.provider)!.bal) : null, asOf: latestBal.get(s.provider)?.at ?? null }));
+  const holdings = {
+    total: round2(accounts.reduce((t, a) => t + (a.balance ?? 0), 0)),
+    accounts,
+    missing: accounts.filter((a) => a.balance === null).map((a) => a.label),
+  };
+
   res.json({
     scope: branchName(branchOf(req)),
     period,
+    holdings,
     totalIn,
     sources: sources.map((s) => ({ ...s, sharePct: share(s.inflow) })),
     other: { label: "Cash, invoices & other entries", inflow: otherIn, count: other.n, sharePct: share(otherIn) },

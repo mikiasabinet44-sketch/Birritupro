@@ -23,7 +23,7 @@ function timeAgo(s) {
 // ------------------------------------------------------------------ Home: where the money comes from
 
 function sourcesBodyHtml(src) {
-  const periodLabel = src.period === "all" ? "all time" : new Date(src.period + "-01T00:00:00Z").toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  const periodLabel = src.period === "all" ? "all time" : Period.label(src.period);
   const segs = [
     ...src.sources.filter((s) => s.inflow > 0).map((s) => ({ key: s.provider, label: s.label, v: s.inflow, pct: s.sharePct })),
     ...(src.other.inflow > 0 ? [{ key: "OTHER", label: "Cash, invoices & other", v: src.other.inflow, pct: src.other.sharePct }] : []),
@@ -68,7 +68,13 @@ function sourcesBodyHtml(src) {
   const count = src.sources.length + 1;
   const dots = Array.from({ length: count }, (_, i) => `<span class="src-dot-nav${i === 0 ? " on" : ""}" aria-hidden="true"></span>`).join("");
 
-  return `<div class="src-total"><span class="src-total-num">${money(src.totalIn)}</span><span class="muted"> came in · ${esc(periodLabel)} · ${esc(src.scope)}</span></div>
+  const hold = src.holdings, known = hold ? hold.accounts.filter((a) => a.balance !== null) : [];
+  const holdHtml = hold ? `<div class="src-hold">
+      <div class="src-hold-label">Money you have now · all banks combined</div>
+      <div class="src-hold-num">${known.length ? money(hold.total) : "—"}</div>
+      ${known.length ? `<div class="src-hold-parts">${known.map((a) => `<span class="src-hold-chip"><b>${esc(a.label)}</b> ${amountOnly(a.balance)}</span>`).join("")}</div>` : ""}
+      <div class="src-hold-note">${known.length ? "From the latest bank message of each account." : "Appears once a bank message that includes your balance arrives."}${known.length && hold.missing.length ? ` No balance message yet for ${esc(hold.missing.join(", "))}.` : ""}</div></div>` : "";
+  return `<div class="src-hero">${holdHtml}<div class="src-total"><span class="src-total-num">${money(src.totalIn)}</span><span class="muted"> came in · ${esc(periodLabel)} · ${esc(src.scope)}</span></div></div>
     ${bar}
     <div class="src-carousel">
       <button type="button" class="src-nav src-prev" aria-label="Previous card" data-src-nav="-1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -93,7 +99,7 @@ function bindSources(root) {
     catch (err) { body.innerHTML = `<div class="empty">Couldn't load: ${esc(err.message)}</div>`; }
     body.removeAttribute("aria-busy");
   };
-  Period.mount(host, { value: new Date().toISOString().slice(0, 7), onChange: load });
+  Period.mount(host, { value: Period.currentPeriod(), onChange: load });
 }
 
 // ------------------------------------------------------------------ Home: today + ask bar
