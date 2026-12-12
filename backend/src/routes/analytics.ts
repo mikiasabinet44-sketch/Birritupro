@@ -30,9 +30,13 @@ analyticsRouter.get("/", (req, res) => {
   const bw = b ? " AND branch_id = ?" : "";
   const bp = b ? [b] : [];
   const rangeParam = req.query.get("range") ?? "6";
-  const months = rangeParam === "all" ? 0 : Math.min(Math.max(parseInt(rangeParam, 10) || 6, 1), 24);
+  // range = 1|3|6|12|all (counted back from today) or YYYY-MM (that one calendar month).
+  const pickedMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(rangeParam) ? rangeParam : null;
+  const months = pickedMonth ? 1 : rangeParam === "all" ? 0 : Math.min(Math.max(parseInt(rangeParam, 10) || 6, 1), 24);
 
-  const now = new Date();
+  const now = pickedMonth ? new Date(`${pickedMonth}-01T00:00:00Z`) : new Date();
+  // Exclusive upper bound: the day after the picked month, or "no limit".
+  const end = pickedMonth ? monthStart(now, -1) : "9999-12-31";
   const today = todayStr();
   const start = months === 0 ? "0000-01-01" : monthStart(now, months - 1);
   const prevStart = months === 0 ? null : monthStart(now, 2 * months - 1);
@@ -46,7 +50,7 @@ analyticsRouter.get("/", (req, res) => {
     );
     return { income: round2(r.inc), expense: round2(Math.abs(r.exp)), count: r.n as number };
   };
-  const cur = sums(start, null);
+  const cur = sums(start, pickedMonth ? end : null);
   const prev = prevStart ? sums(prevStart, prevEnd) : null;
   const profit = round2(cur.income - cur.expense);
   const margin = cur.income > 0 ? Math.round((profit / cur.income) * 1000) / 10 : null;
@@ -57,7 +61,7 @@ analyticsRouter.get("/", (req, res) => {
   const byMonth = new Map<string, { income: number; expense: number }>();
   for (const r of all(
     `SELECT substr(date,1,7) AS m, COALESCE(SUM(CASE WHEN amount>0 THEN amount END),0) AS inc, COALESCE(SUM(CASE WHEN amount<0 THEN -amount END),0) AS exp
-     FROM transactions WHERE date >= ?${bw} GROUP BY m`, seriesStart, ...bp)) byMonth.set(r.m, { income: round2(r.inc), expense: round2(r.exp) });
+     FROM transactions WHERE date >= ? AND date < ?${bw} GROUP BY m`, seriesStart, end, ...bp)) byMonth.set(r.m, { income: round2(r.inc), expense: round2(r.exp) });
   const monthly = Array.from({ length: seriesLen }, (_, i) => {
     const key = monthKey(monthStart(now, seriesLen - 1 - i));
     const v = byMonth.get(key) ?? { income: 0, expense: 0 };
@@ -69,19 +73,19 @@ analyticsRouter.get("/", (req, res) => {
   const byDay = new Map<string, { income: number; expense: number }>();
   for (const r of all(
     `SELECT date AS d, COALESCE(SUM(CASE WHEN amount>0 THEN amount END),0) AS inc, COALESCE(SUM(CASE WHEN amount<0 THEN -amount END),0) AS exp
-     FROM transactions WHERE date >= ?${bw} GROUP BY date`, d30[0], ...bp)) byDay.set(r.d, { income: round2(r.inc), expense: round2(r.exp) });
+     FROM transactions WHERE date >= ? AND date < ?${bw} GROUP BY date`, d30[0], "9999-12-31", ...bp)) byDay.set(r.d, { income: round2(r.inc), expense: round2(r.exp) });
   const daily = d30.map((d) => ({ date: d, income: byDay.get(d)?.income ?? 0, expense: byDay.get(d)?.expense ?? 0 }));
 
   // ---- weekday pattern (money in)
   const wk = all(
-    `SELECT CAST(strftime('%w', date) AS INTEGER) AS w, COALESCE(SUM(amount),0) AS inc, COUNT(*) AS n FROM transactions WHERE amount>0 AND date >= ?${bw} GROUP BY w`, start, ...bp);
+    `SELECT CAST(strftime('%w', date) AS INTEGER) AS w, COALESCE(SUM(amount),0) AS inc, COUNT(*) AS n FROM transactions WHERE amount>0 AND date >= ? AND date < ?${bw} GROUP BY w`, start, end, ...bp);
   const weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const weekday = weekdayNames.map((name, w) => ({ name, income: round2(wk.find((r) => r.w === w)?.inc ?? 0), count: wk.find((r) => r.w === w)?.n ?? 0 }));
 
   // ---- categories
   const catRows = (sign: "pos" | "neg") => all(
     `SELECT COALESCE(category,'Uncategorised') AS name, COALESCE(SUM(ABS(amount)),0) AS v, COUNT(*) AS n
-     FROM transactions WHERE amount ${sign === "pos" ? ">" : "<"} 0 AND date >= ?${bw} GROUP BY name ORDER BY v DESC`, start, ...bp
+     FROM transactions WHERE amount ${sign === "pos" ? ">" : "<"} 0 AND date >= ? AND date < ?${bw} GROUP BY name ORDER BY v DESC`, start, end, ...bp
   ).map((r) => ({ name: r.name as string, value: round2(r.v), count: r.n as number }));
   const trim = (rows: Array<{ name: string; value: number; count: number }>, keep = 7) => {
     if (rows.length <= keep) return rows;
@@ -94,7 +98,7 @@ analyticsRouter.get("/", (req, res) => {
   // ---- where the money came in (payment channels)
   const prov = all(
     `SELECT provider AS p, COALESCE(SUM(amount),0) AS v, COUNT(*) AS n FROM payment_events
-     WHERE parsed_ok = 1 AND direction = 'credit' AND verification_status NOT IN ('duplicate','rejected','unparsed') AND substr(received_at,1,10) >= ?${bw} GROUP BY p`, start, ...bp);
+     WHERE parsed_ok = 1 AND direction = 'credit' AND verification_status NOT IN ('duplicate','rejected','unparsed') AND substr(received_at,1,10) >= ? AND substr(received_at,1,10) < ?${bw} GROUP BY p`, start, end, ...bp);
   const channelsTotal = prov.reduce((s, r) => s + r.v, 0);
   const channels = [
     ...["CBE", "TELEBIRR", "BOA"].map((p) => ({ key: p, label: p === "TELEBIRR" ? "Telebirr" : p, value: round2(prov.find((r) => r.p === p)?.v ?? 0), count: prov.find((r) => r.p === p)?.n ?? 0 })),
@@ -103,8 +107,8 @@ analyticsRouter.get("/", (req, res) => {
 
   // ---- invoices & customers
   const inv = one(
-    `SELECT COUNT(*) AS n, COALESCE(SUM(total_amount),0) AS billed, COALESCE(SUM(amount_paid),0) AS paid FROM invoices WHERE issue_date >= ? AND status != 'cancelled'${bw}`, start, ...bp);
-  const statusRows = all(`SELECT status AS s, COUNT(*) AS n, COALESCE(SUM(total_amount - amount_paid),0) AS owed FROM invoices WHERE issue_date >= ?${bw} GROUP BY s`, start, ...bp);
+    `SELECT COUNT(*) AS n, COALESCE(SUM(total_amount),0) AS billed, COALESCE(SUM(amount_paid),0) AS paid FROM invoices WHERE issue_date >= ? AND issue_date < ? AND status != 'cancelled'${bw}`, start, end, ...bp);
+  const statusRows = all(`SELECT status AS s, COUNT(*) AS n, COALESCE(SUM(total_amount - amount_paid),0) AS owed FROM invoices WHERE issue_date >= ? AND issue_date < ?${bw} GROUP BY s`, start, end, ...bp);
   const openRows = all(
     `SELECT i.invoice_number AS num, c.name AS customer, i.total_amount - i.amount_paid AS owed, i.due_date AS due, i.issue_date AS issued
      FROM invoices i LEFT JOIN customers c ON c.id = i.customer_id WHERE i.status IN ('open','partially_paid','overdue')${bw.replace("branch_id", "i.branch_id")}`, ...bp);
@@ -122,8 +126,8 @@ analyticsRouter.get("/", (req, res) => {
   }
   const topCustomers = all(
     `SELECT COALESCE(c.name,'No customer') AS name, COUNT(*) AS n, COALESCE(SUM(i.total_amount),0) AS billed, COALESCE(SUM(i.amount_paid),0) AS paid
-     FROM invoices i LEFT JOIN customers c ON c.id = i.customer_id WHERE i.issue_date >= ? AND i.status != 'cancelled'${bw.replace("branch_id", "i.branch_id")}
-     GROUP BY name ORDER BY billed DESC LIMIT 6`, start, ...bp
+     FROM invoices i LEFT JOIN customers c ON c.id = i.customer_id WHERE i.issue_date >= ? AND issue_date < ? AND i.status != 'cancelled'${bw.replace("branch_id", "i.branch_id")}
+     GROUP BY name ORDER BY billed DESC LIMIT 6`, start, end, ...bp
   ).map((r) => ({ name: r.name, invoices: r.n, billed: round2(r.billed), paid: round2(r.paid), owed: round2(r.billed - r.paid) }));
   const customerCount = one(`SELECT COUNT(*) AS c FROM customers`).c as number;
 
@@ -167,13 +171,13 @@ analyticsRouter.get("/", (req, res) => {
 
   // ---- branches side by side
   const branchRows = all(`SELECT id, name, is_head_office AS ho FROM branches WHERE active = 1 ORDER BY is_head_office DESC, name`).map((br) => {
-    const t = one(`SELECT COALESCE(SUM(CASE WHEN amount>0 THEN amount END),0) AS inc, COALESCE(SUM(CASE WHEN amount<0 THEN -amount END),0) AS exp FROM transactions WHERE date >= ? AND branch_id = ?`, start, br.id);
+    const t = one(`SELECT COALESCE(SUM(CASE WHEN amount>0 THEN amount END),0) AS inc, COALESCE(SUM(CASE WHEN amount<0 THEN -amount END),0) AS exp FROM transactions WHERE date >= ? AND date < ? AND branch_id = ?`, start, end, br.id);
     const o = one(`SELECT COALESCE(SUM(total_amount - amount_paid),0) AS v FROM invoices WHERE status IN ('open','partially_paid','overdue') AND branch_id = ?`, br.id);
     return { name: br.name as string, income: round2(t.inc), expense: round2(t.exp), net: round2(t.inc - t.exp), owed: round2(o.v), stockValue: inventoryValuation(br.id).total };
   });
 
   // ---- biggest single movements
-  const biggest = all(`SELECT date, description, amount, COALESCE(category,'Uncategorised') AS category FROM transactions WHERE date >= ?${bw} ORDER BY ABS(amount) DESC LIMIT 6`, start, ...bp)
+  const biggest = all(`SELECT date, description, amount, COALESCE(category,'Uncategorised') AS category FROM transactions WHERE date >= ? AND date < ?${bw} ORDER BY ABS(amount) DESC LIMIT 6`, start, end, ...bp)
     .map((t) => ({ date: t.date, description: t.description, amount: round2(t.amount), category: t.category }));
 
   // ---- findings: plain sentences built only from the numbers above
@@ -201,7 +205,7 @@ analyticsRouter.get("/", (req, res) => {
   const alerts = detectAnomalies(b).slice(0, 5).map((i) => ({ severity: i.severity, title: i.title, detail: i.detail }));
 
   res.json({
-    scope: branchName(b), range: months === 0 ? "all" : months, from: months === 0 ? null : start, to: today,
+    scope: branchName(b), range: months === 0 ? "all" : months, period: pickedMonth, from: months === 0 ? null : start, to: today,
     totals: {
       income: cur.income, expense: cur.expense, profit, margin, transactions: cur.count,
       avgIncome: cur.count ? round2(cur.income / Math.max(1, cur.count)) : 0,

@@ -78,76 +78,22 @@ function sourcesBodyHtml(src) {
     <div class="src-dots" aria-hidden="true">${dots}</div>`;
 }
 
-const MONTH_KEYS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const MONTH_YEARS = [2025, 2026];
-const isAm = () => window.I18N && window.I18N.lang === "am";
-const monthName = (i) => (isAm() && window.AM_MONTHS && window.AM_MONTHS[MONTH_KEYS[i]]) || MONTH_KEYS[i];
-const CAL_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>`;
-const nowPeriod = () => new Date().toISOString().slice(0, 7);
-
-const FULL_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-function monthLabel(p) { if (p === "all") return "All time"; const i = +p.slice(5) - 1; return `${isAm() ? monthName(i) : FULL_EN[i]}, ${p.slice(0, 4)}`; }
-
 function sourcesPanelHtml(src) {
   return `<section class="panel" id="sources-panel" aria-labelledby="sources-title">
-    <div class="panel-head"><h3 id="sources-title">Where your money comes from</h3>
-      <div class="pick-row">
-        <div class="pick"><button type="button" class="pick-field" id="year-field" aria-haspopup="listbox" aria-expanded="false" aria-label="Year"></button><div class="pick-pop" id="year-pop" hidden></div></div>
-        <div class="pick"><button type="button" class="pick-field" id="month-field" aria-haspopup="dialog" aria-expanded="false" aria-label="Month"></button><div class="pick-pop pick-pop-month" id="month-pop" hidden></div></div>
-        <button type="button" class="tab-btn" id="all-btn">All time</button></div></div>
+    <div class="panel-head"><h3 id="sources-title">Where your money comes from</h3><div id="sources-pick"></div></div>
     <div class="panel-body" id="sources-body">${sourcesBodyHtml(src)}</div></section>`;
 }
 
 function bindSources(root) {
-  const panel = root.querySelector("#sources-panel");
-  if (!panel) return;
-  const body = panel.querySelector("#sources-body");
-  const yf = panel.querySelector("#year-field"), mf = panel.querySelector("#month-field");
-  const yp = panel.querySelector("#year-pop"), mp = panel.querySelector("#month-pop");
-  const allBtn = panel.querySelector("#all-btn");
-  const clampYear = (y) => Math.min(Math.max(y, MONTH_YEARS[0]), MONTH_YEARS[MONTH_YEARS.length - 1]);
-  let selected = nowPeriod();
-  let viewYear = clampYear(+nowPeriod().slice(0, 4));
-
-  const close = () => { [yp, mp].forEach((p) => (p.hidden = true)); yf.setAttribute("aria-expanded", "false"); mf.setAttribute("aria-expanded", "false"); };
-  const paint = () => {
-    yf.innerHTML = `<span>${selected === "all" ? "—" : selected.slice(0, 4)}</span>${CAL_ICON}`;
-    mf.innerHTML = `<span>${selected === "all" ? "—" : monthLabel(selected)}</span>${CAL_ICON}`;
-    allBtn.classList.toggle("active", selected === "all");
-    allBtn.setAttribute("aria-pressed", String(selected === "all"));
-    yp.innerHTML = MONTH_YEARS.map((y) => `<button type="button" class="pick-item${selected !== "all" && selected.startsWith(String(y)) ? " active" : ""}" data-y="${y}" role="option">${y}</button>`).join("");
-    const now = nowPeriod();
-    mp.innerHTML = `<div class="pick-year"><button type="button" class="pick-nav" data-nav="-1" aria-label="Previous year"${viewYear <= MONTH_YEARS[0] ? " disabled" : ""}>‹</button><b>${viewYear}</b><button type="button" class="pick-nav" data-nav="1" aria-label="Next year"${viewYear >= MONTH_YEARS[MONTH_YEARS.length - 1] ? " disabled" : ""}>›</button></div>
-      <div class="pick-months">${MONTH_KEYS.map((_, i) => { const p = `${viewYear}-${String(i + 1).padStart(2, "0")}`; return `<button type="button" class="pick-m${p === selected ? " active" : ""}" data-m="${p}"${p > now ? " disabled" : ""}>${monthName(i)}</button>`; }).join("")}</div>
-      <div class="pick-foot"><button type="button" class="pick-link" data-clear>Clear</button><button type="button" class="pick-link" data-today>This month</button></div>`;
-  };
-  const load = async () => {
+  const host = root.querySelector("#sources-pick"), body = root.querySelector("#sources-body");
+  if (!host || !body) return;
+  const load = async (p) => {
     body.setAttribute("aria-busy", "true");
-    try { body.innerHTML = sourcesBodyHtml(await api(`/home/sources?period=${selected}`)); }
+    try { body.innerHTML = sourcesBodyHtml(await api(`/home/sources?period=${p}`)); }
     catch (err) { body.innerHTML = `<div class="empty">Couldn't load: ${esc(err.message)}</div>`; }
     body.removeAttribute("aria-busy");
   };
-  const choose = (p) => { selected = p; if (p !== "all") viewYear = clampYear(+p.slice(0, 4)); close(); paint(); load(); };
-  const toggle = (pop, field) => { const open = pop.hidden; close(); if (open) { paint(); pop.hidden = false; field.setAttribute("aria-expanded", "true"); } };
-  yf.addEventListener("click", () => toggle(yp, yf));
-  mf.addEventListener("click", () => toggle(mp, mf));
-  allBtn.addEventListener("click", () => choose("all"));
-  yp.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-y]"); if (!b) return;
-    const mm = selected === "all" ? nowPeriod().slice(5) : selected.slice(5);
-    let p = `${b.dataset.y}-${mm}`; if (p > nowPeriod()) p = nowPeriod().startsWith(b.dataset.y) ? nowPeriod() : `${b.dataset.y}-12`;
-    choose(p);
-  });
-  mp.addEventListener("click", (e) => {
-    const nav = e.target.closest("[data-nav]");
-    if (nav) { viewYear = clampYear(viewYear + +nav.dataset.nav); paint(); mp.hidden = false; return; }
-    const b = e.target.closest("[data-m]"); if (b && !b.disabled) return choose(b.dataset.m);
-    if (e.target.closest("[data-clear]")) return choose("all");
-    if (e.target.closest("[data-today]")) return choose(nowPeriod());
-  });
-  document.addEventListener("click", (e) => { if (!panel.isConnected || !e.target.isConnected) return; if (!e.target.closest("#sources-panel .pick")) close(); });
-  panel.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
-  paint();
+  Period.mount(host, { value: new Date().toISOString().slice(0, 7), onChange: load });
 }
 
 // ------------------------------------------------------------------ Home: today + ask bar

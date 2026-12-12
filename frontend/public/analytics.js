@@ -92,13 +92,14 @@ function anSection(title, sub) { return `<div class="an-section"><h2>${esc(title
 
 async function renderAnalytics(view) {
   const [s, a] = await Promise.all([api("/dashboard/summary"), api(`/analytics?range=${AN.range}`)]);
-  const t = a.totals, rangeLabel = AN_RANGES.find((r) => r[0] === String(a.range))?.[1] ?? "This period";
-  const periodText = a.range === "all" ? "all time" : a.range === 1 ? "this month" : `the last ${a.range} months`;
+  const t = a.totals, rangeLabel = a.period ? Period.label(a.period) : (AN_RANGES.find((r) => r[0] === String(a.range))?.[1] ?? "This period");
+  const periodText = a.period ? Period.label(a.period) : a.range === "all" ? "all time" : a.range === 1 ? "this month" : `the last ${a.range} months`;
 
   const firstData = a.monthly.findIndex((m) => m.income || m.expense);
   const months_ = firstData > 0 ? a.monthly.slice(Math.min(firstData, Math.max(0, a.monthly.length - 3))) : a.monthly;
 
-  const tabs = `<div class="tabs" role="group" aria-label="Time range">${AN_RANGES.map(([id, label]) => `<button type="button" class="tab-btn${String(a.range) === id ? " active" : ""}" data-range="${id}" aria-pressed="${String(a.range) === id}">${esc(label)}</button>`).join("")}</div>`;
+  const preset = (id) => !a.period && String(a.range) === id;
+  const tabs = `<div class="an-range-row"><div class="tabs" role="group" aria-label="Time range">${AN_RANGES.map(([id, label]) => `<button type="button" class="tab-btn${preset(id) ? " active" : ""}" data-range="${id}" aria-pressed="${preset(id)}">${esc(label)}</button>`).join("")}</div><div id="an-pick"></div></div>`;
 
   // ---------- Right now (the nine cards that used to sit on Home)
   const rightNow = `
@@ -245,6 +246,10 @@ async function renderAnalytics(view) {
     ${branches}
     <div class="muted small" style="margin:8px 2px 0">Every figure here comes from your own entries. Nothing is estimated except the reorder advice, which uses how fast each product has been selling.</div>`;
 
+  const anHost = view.querySelector("#an-pick");
+  if (anHost) Period.mount(anHost, { value: a.period || null, allButton: false, onChange: (p) => {
+    AN.range = p === "all" ? "all" : p; renderAnalytics(view).catch((e) => { view.innerHTML = `<div class="empty">Couldn't load analytics: ${esc(e.message)}</div>`; });
+  } });
   view.querySelectorAll("[data-range]").forEach((b) => b.addEventListener("click", () => {
     if (AN.range === b.dataset.range) return;
     AN.range = b.dataset.range; renderAnalytics(view).catch((e) => { view.innerHTML = `<div class="empty">Couldn't load analytics: ${esc(e.message)}</div>`; });

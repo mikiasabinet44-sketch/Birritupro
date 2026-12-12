@@ -170,6 +170,7 @@ async function navigate(routeId) {
   const view = document.getElementById("view");
   view.innerHTML = `<div class="empty">Loading…</div>`;
   try {
+    Period.bar(route.id, ["transactions", "sales", "payments", "invoices", "payroll", "tax"], () => navigate(route.id));
     await route.render(view);
   } catch (err) {
     view.innerHTML = `<div class="empty">Couldn't load this page: ${esc(err.message)}</div>`;
@@ -244,7 +245,7 @@ async function renderTransactions(view) {
   document.getElementById("page-actions").innerHTML = `<button class="btn btn-primary" id="add-txn">+ Add transaction</button>`;
 
   const prov = window.TXN_PROVIDER || "";
-  const txns = prov ? [] : await api("/transactions");
+  const txns = prov ? [] : Period.filter(await api("/transactions"), "date");
   const tabsHtml = `<div class="pocket-tabs" role="tablist">${[["", "All transactions"], ["CBE", "Commercial Bank"], ["TELEBIRR", "Telebirr"], ["BOA", "Bank of Abyssinia"]]
     .map(([k, l]) => `<button type="button" role="tab" aria-selected="${prov === k}" class="pocket-tab${prov === k ? " on" : ""}${k ? " pt-" + k.toLowerCase() : ""}" data-prov="${k}">${l}</button>`).join("")}</div>`;
   const bindTabs = () => view.querySelectorAll("[data-prov]").forEach((b) => (b.onclick = () => { window.TXN_PROVIDER = b.dataset.prov; renderTransactions(view); }));
@@ -359,7 +360,8 @@ async function renderTransactions(view) {
 async function renderPayments(view) {
   document.getElementById("page-actions").innerHTML = `<button class="btn btn-primary" id="simulate-sms">+ Simulate incoming SMS</button>`;
 
-  const [events, invoices] = await Promise.all([api("/sms"), api("/invoices")]);
+  const [events0, invoices] = await Promise.all([api("/sms"), api("/invoices")]);
+  const events = Period.filter(events0, "received_at");
   const openInvoices = invoices.filter((i) => i.status !== "paid" && i.status !== "cancelled");
 
   view.innerHTML = `
@@ -458,7 +460,8 @@ async function renderPayments(view) {
 async function renderInvoices(view) {
   document.getElementById("page-actions").innerHTML = `<button class="btn btn-primary" id="add-invoice">+ New invoice</button>`;
 
-  const [invoices, customers, products] = await Promise.all([api("/invoices"), api("/customers"), api("/inventory/products")]);
+  const [invoices0, customers, products] = await Promise.all([api("/invoices"), api("/customers"), api("/inventory/products")]);
+  const invoices = Period.filter(invoices0, "issue_date");
   const branchNote = currentBranch === "all" ? "Head office (no branch selected)" : "the selected branch";
 
   view.innerHTML = `
@@ -610,7 +613,8 @@ async function renderPayroll(view, initialTab = "employees") {
     <button class="btn btn-primary" id="add-emp">+ Add employee</button>
   `;
 
-  const [employees, runs] = await Promise.all([api("/payroll/employees"), api("/payroll/runs")]);
+  const [employees, runs0] = await Promise.all([api("/payroll/employees"), api("/payroll/runs")]);
+  const runs = Period.filter(runs0, "period");
 
   view.innerHTML = `
     <div class="tabs">
@@ -783,7 +787,7 @@ async function renderPayroll(view, initialTab = "employees") {
 
 async function renderTax(view) {
   document.getElementById("page-actions").innerHTML = "";
-  const filings = await api("/tax/filings");
+  const filings = Period.filter(await api("/tax/filings"), "period");
   const rates = await api("/tax/rates");
 
   view.innerHTML = `

@@ -24,7 +24,8 @@ async function renderSales(view) {
 // ------------------------------------------------------------------ Bills
 
 async function slBills(el, view) {
-  const [sum, bills, drawer, products] = await Promise.all([api("/sales/summary"), api("/sales"), api("/sales/drawer"), api("/inventory/products").catch(() => [])]);
+  const [sum, bills0, drawer, products] = await Promise.all([api("/sales/summary"), api("/sales"), api("/sales/drawer"), api("/inventory/products").catch(() => [])]);
+  const bills = Period.filter(bills0, "created_at");
   const open = bills.filter((b) => b.status === "open");
   const recent = bills.filter((b) => b.status !== "open").slice(0, 25);
   const cashToday = sum.byMethod.find((m) => m.method === "cash")?.total ?? 0;

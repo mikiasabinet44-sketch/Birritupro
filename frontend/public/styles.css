@@ -641,3 +641,8 @@ html[lang="am"] .nav-item span, html[lang="am"] .btn, html[lang="am"] .tab-btn, 
 .pick-link { border: 0; background: none; color: var(--primary); font-size: 14px; cursor: pointer; padding: 4px 0; }
 .pick-link:hover { text-decoration: underline; }
 @media (max-width: 760px) { .panel-head:has(.pick-row) { flex-wrap: wrap; gap: 10px; } .pick-pop-month { width: min(290px, 86vw); } .pick-pop { right: auto; left: 0; } #month-field { min-width: 150px; } }
+
+.period-host { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 12px; }
+.period-host[hidden] { display: none; }
+.an-range-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 760px) { .period-host { justify-content: flex-start; } .an-range-row { justify-content: flex-start; } }
