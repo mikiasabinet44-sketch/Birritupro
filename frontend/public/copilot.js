@@ -44,7 +44,7 @@ function sourcesBodyHtml(src) {
         ${o.tag ? `<span class="wc-tag">${esc(o.tag)}</span>` : ""}</div>
       <div class="wc-chipline"><span class="wc-chip" aria-hidden="true"></span>${o.acct ? `<span class="wc-acct" title="Account number">${esc(o.acct.replace(/(.{4})(?=.)/g, "$1 "))}</span><button type="button" class="wc-copy" data-copy="${esc(o.acct)}" aria-label="Copy account number">Copy</button>` : `<span class="wc-acct">Cash &amp; invoices</span>`}</div>
       <div class="wc-field">${o.field}</div>
-      ${o.balance === undefined ? "" : `<div class="wc-balance"><span>Balance</span>${o.balance === null ? `<b class="wc-bal-none">not known yet</b>` : `<b>${esc(amountOnly(o.balance))}</b><span class="wc-cur">ETB</span>`}</div>`}
+      ${o.balance === undefined || o.balance === null ? "" : `<div class="wc-balance"><span>Balance</span><b>${esc(amountOnly(o.balance))}</b><span class="wc-cur">ETB</span></div>`}
       <div class="wc-bottom">
         <div><div class="wc-label">Money in · ${esc(periodLabel)}</div>
           <div class="wc-amount">${o.empty ? `<span class="wc-zero">None yet</span>` : `${esc(amountOnly(o.amount))}<span class="wc-cur">ETB</span>`}</div></div>

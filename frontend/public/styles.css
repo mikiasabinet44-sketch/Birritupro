@@ -670,3 +670,8 @@ html[lang="am"] .nav-item span, html[lang="am"] .btn, html[lang="am"] .tab-btn, 
 .wc-balance span:first-child { opacity: .85; }
 .wc-balance b { font-family: "Space Grotesk", sans-serif; font-size: 20px; letter-spacing: -0.01em; }
 .wc-balance .wc-bal-none { font-family: inherit; font-size: 13px; font-weight: 500; opacity: .8; }
+
+/* Every line on a wallet card keeps its full height; the card grows when a balance is shown. */
+.src-card.wc > * { flex-shrink: 0; }
+.src-card.wc .wc-field { margin-bottom: 10px; }
+.wc-balance { margin: 0 0 16px; padding-left: 2px; }
