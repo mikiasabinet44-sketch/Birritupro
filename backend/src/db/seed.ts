@@ -211,11 +211,11 @@ oct.forEach((o, i) => {
 });
 
 // ---- Payments through the real pipeline (CBE, Telebirr, BOA) ----
-const pay = (p: { provider: "CBE" | "TELEBIRR" | "BOA"; amount: number; name?: string; ref: string; ago: number; branch: string; direction?: "credit" | "debit"; unreadable?: boolean }) => {
+const pay = (p: { provider: "CBE" | "TELEBIRR" | "BOA"; amount: number; name?: string; ref: string; ago: number; branch: string; direction?: "credit" | "debit"; unreadable?: boolean; bal?: number }) => {
   const date = daysAgo(p.ago);
   const parsed = p.unreadable
     ? { provider: p.provider, parsedOk: false }
-    : { provider: p.provider, parsedOk: true, amount: p.amount, currency: "ETB", counterpartyName: p.name, reference: p.ref, txnTime: `${date} 10:${String(10 + p.ago).slice(-2)}:00`, direction: p.direction ?? "credit" };
+    : { provider: p.provider, parsedOk: true, amount: p.amount, currency: "ETB", counterpartyName: p.name, reference: p.ref, txnTime: `${date} 10:${String(10 + p.ago).slice(-2)}:00`, direction: p.direction ?? "credit", balanceAfter: p.bal };
   const rawText = p.unreadable
     ? `Sample ${p.provider} message the app could not read (ref ${p.ref}).`
     : `Sample ${p.provider} message: ${p.direction === "debit" ? "sent" : "received"} ETB ${p.amount.toFixed(2)}${p.name ? ` ${p.direction === "debit" ? "to" : "from"} ${p.name}` : ""}. Ref ${p.ref}.`;
@@ -230,14 +230,14 @@ const pay = (p: { provider: "CBE" | "TELEBIRR" | "BOA"; amount: number; name?: s
   return r;
 };
 runInTransaction(() => {
-  pay({ provider: "CBE", amount: 38000, name: "Selam Trading PLC", ref: "FT26310A1B2", ago: 6, branch: "BOLE" });
-  pay({ provider: "TELEBIRR", amount: 26500, name: "Tigist Bakery", ref: "DKP2B77", ago: 4, branch: "BOLE" });
-  pay({ provider: "BOA", amount: 15450, name: "Dawit Pharmacy", ref: "BOA26311Q", ago: 3, branch: "MEK" });
-  pay({ provider: "CBE", amount: 12800, name: "Almaz Kebede", ref: "FT26317Z0Q", ago: 0, branch: "MEK" });
-  pay({ provider: "TELEBIRR", amount: 4500, name: "Yonas Hardware", ref: "DKP3A91", ago: 0, branch: "BOLE" });
-  pay({ provider: "CBE", amount: 9600, name: "Hana Furniture", ref: "FT26318K2P", ago: 0, branch: "BOLE" });      // no invoice for this amount: review
-  pay({ provider: "BOA", amount: 750, ref: "UI0001", ago: 0, branch: "BOLE" });                                    // no payer name, fits two invoices: review
-  pay({ provider: "CBE", amount: 3200, name: "Cement supplier", ref: "FT26316M8T", ago: 1, branch: "BOLE", direction: "debit" });
+  pay({ provider: "CBE", amount: 38000, name: "Selam Trading PLC", ref: "FT26310A1B2", ago: 6, branch: "BOLE", bal: 142500 });
+  pay({ provider: "TELEBIRR", amount: 26500, name: "Tigist Bakery", ref: "DKP2B77", ago: 4, branch: "BOLE", bal: 41800 });
+  pay({ provider: "BOA", amount: 15450, name: "Dawit Pharmacy", ref: "BOA26311Q", ago: 3, branch: "MEK", bal: 96450 });
+  pay({ provider: "CBE", amount: 12800, name: "Almaz Kebede", ref: "FT26317Z0Q", ago: 0, branch: "MEK", bal: 155300 });
+  pay({ provider: "TELEBIRR", amount: 4500, name: "Yonas Hardware", ref: "DKP3A91", ago: 0, branch: "BOLE", bal: 46300 });
+  pay({ provider: "CBE", amount: 9600, name: "Hana Furniture", ref: "FT26318K2P", ago: 0, branch: "BOLE", bal: 164900 });      // no invoice for this amount: review
+  pay({ provider: "BOA", amount: 750, ref: "UI0001", ago: 0, branch: "BOLE", bal: 97200 });                                    // no payer name, fits two invoices: review
+  pay({ provider: "CBE", amount: 3200, name: "Cement supplier", ref: "FT26316M8T", ago: 1, branch: "BOLE", direction: "debit", bal: 161700 });
   pay({ provider: "TELEBIRR", amount: 1200, name: "Yonas Hardware", ref: "DKP3A91", ago: 1, branch: "BOLE" });     // same reference twice: blocked as a duplicate
   pay({ provider: "TELEBIRR", amount: 0, ref: "UNREAD1", ago: 2, branch: "BOLE", unreadable: true });
   pay({ provider: "CBE", amount: 0, ref: "UNREAD2", ago: 3, branch: "MEK", unreadable: true });

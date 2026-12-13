@@ -81,7 +81,7 @@ homeRouter.get("/sources", (req, res) => {
   const balRows = db.prepare(
     `SELECT provider, balance_after AS bal, received_at AS at FROM payment_events
      WHERE parsed_ok = 1 AND balance_after IS NOT NULL AND verification_status NOT IN ('duplicate','rejected','unparsed')${bc.sql}
-     ORDER BY received_at DESC, created_at DESC`
+     ORDER BY received_at DESC, created_at DESC, rowid DESC`
   ).all(...bc.params) as any[];
   const latestBal = new Map<string, { bal: number; at: string }>();
   for (const r of balRows) if (!latestBal.has(r.provider)) latestBal.set(r.provider, { bal: r.bal, at: r.at });
