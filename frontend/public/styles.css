@@ -681,3 +681,7 @@ html[lang="am"] .nav-item span, html[lang="am"] .btn, html[lang="am"] .tab-btn, 
 .wc-balance span:first-child { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; opacity: .9; }
 .wc-balance b { font-size: 28px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.1; }
 @media (max-width: 860px) { .wc-balance b { font-size: 24px; } }
+
+/* "View detail" sits a little higher on the wallet cards */
+.wc-bottom .wc-btn { position: relative; top: -14px; }
+@media (max-width: 860px) { .wc-bottom .wc-btn { top: 0; } }
