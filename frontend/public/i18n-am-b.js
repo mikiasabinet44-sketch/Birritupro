@@ -1,6 +1,15 @@
 // Amharic (አማርኛ) words for Birritu, part 2: Sales & cash, Invoices, Staff pay, Taxes, Stock, e-Invoices, Ask your books, settings, and the customer pay page.
 window.AM_DICT = window.AM_DICT || {};
 Object.assign(window.AM_DICT, {
+  "Updated, confirm with the gazette": "ተዘምኗል፣ በጋዜጣው ያረጋግጡ",
+  "From July 2025: 0% up to ETB 2,000, 15% to 4,000, 20% to 7,000, 25% to 10,000, 30% to 14,000 and 35% above ETB 14,000 (Proclamation 1395/2025). Earlier months keep the 2016 brackets.": "ከሐምሌ 2025 ጀምሮ፦ እስከ 2,000 ብር 0%፣ እስከ 4,000 15%፣ እስከ 7,000 20%፣ እስከ 10,000 25%፣ እስከ 14,000 30%፣ ከ14,000 ብር በላይ 35% (አዋጅ ቁጥር 1395/2025)። የቀድሞ ወራት የ2016ን እርከኖች እንደያዙ ይቆያሉ።",
+  "The same brackets in the Grant Thornton, Chambers, DLA Piper and KPMG summaries (Article 11, effective 8 July 2025).": "ተመሳሳይ እርከኖች በግራንት ቶርንተን፣ ቻምበርስ፣ ዲኤልኤ ፓይፐር እና ኬፒኤምጂ ማጠቃለያዎች ውስጥ አሉ (አንቀጽ 11፣ ከሐምሌ 8 ቀን 2025 ጀምሮ ተግባራዊ)።",
+  "Updated in the app. This follows law-firm summaries, not the gazette text, so confirm it against the official text or with your accountant.": "በመተግበሪያው ውስጥ ተዘምኗል። ይህ የሕግ ድርጅቶችን ማጠቃለያ እንጂ የጋዜጣውን ጽሑፍ አይከተልም፤ ስለዚህ ከኦፊሴላዊው ጽሑፍ ጋር ወይም ከሂሳብ ባለሙያዎ ጋር ያረጋግጡ።",
+  "From August 2025: 3% on a single payment for goods over ETB 20,000. Before that: 2% over ETB 10,000.": "ከነሐሴ 2025 ጀምሮ፦ ከ20,000 ብር በላይ ለሆነ ለአንድ ዕቃ ክፍያ 3%። ከዚያ በፊት፦ ከ10,000 ብር በላይ 2%።",
+  "3% on goods over ETB 20,000 and services over ETB 10,000; 30% when the supplier has no TIN or business licence; micro-enterprises, registered companies, government bodies and non-profits are excluded (Article 97, from 7 Aug 2025).": "ከ20,000 ብር በላይ በሆኑ ዕቃዎችና ከ10,000 ብር በላይ በሆኑ አገልግሎቶች ላይ 3%፤ አቅራቢው የግብር መለያ ቁጥር (TIN) ወይም የንግድ ፈቃድ ከሌለው 30%፤ ጥቃቅን ድርጅቶች፣ የተመዘገቡ ኩባንያዎች፣ የመንግሥት አካላትና ትርፍ የማይሹ ድርጅቶች ነፃ ናቸው (አንቀጽ 97፣ ከነሐሴ 7 ቀን 2025 ጀምሮ)።",
+  "Goods are tested payment by payment. The app does not yet separate services, check supplier TINs or apply the exclusions, so confirm the withholding before you file.": "ዕቃዎች በያንዳንዱ ክፍያ ይመረመራሉ። መተግበሪያው አገልግሎቶችን ገና አይለይም፣ የአቅራቢዎችን TIN አይፈትሽም፣ ነፃ የሚሆኑትንም አይተገብርም፤ ስለዚህ ከማስገባትዎ በፊት የሚቆረጠውን ግብር ያረጋግጡ።",
+  "Grant Thornton summary of Proclamation 1395/2025 (not the law)": "የግራንት ቶርንተን የአዋጅ 1395/2025 ማጠቃለያ (ሕጉ አይደለም)",
+  "Birritu now follows this proclamation: the new monthly employment income tax brackets (0% to ETB 2,000 up to 35% above ETB 14,000) for pay from July 2025, and 3% withholding on payments for goods over ETB 20,000 from August 2025. This is based on law-firm summaries, not the gazette text. Confirm it with the official text or your accountant.": "ብሪቱ አሁን ይህንን አዋጅ ይከተላል፦ ከሐምሌ 2025 ጀምሮ ለሚከፈል ደመወዝ አዲሱን ወርሃዊ የሠራተኛ ገቢ ግብር እርከኖች (እስከ 2,000 ብር 0% ጀምሮ ከ14,000 ብር በላይ 35% ድረስ)፣ እንዲሁም ከነሐሴ 2025 ጀምሮ ከ20,000 ብር በላይ ለሆኑ ዕቃዎች ክፍያ 3% የሚቆረጥ ግብር። ይህ የሕግ ድርጅቶችን ማጠቃለያ እንጂ የጋዜጣውን ጽሑፍ አይመሠረትም። ከኦፊሴላዊው ጽሑፍ ወይም ከሂሳብ ባለሙያዎ ጋር ያረጋግጡ።",
   "Income Tax (Amendment) Proclamation No. 1395/2025": "የገቢ ግብር (ማሻሻያ) አዋጅ ቁጥር 1395/2025",
   "In use. Not yet checked line by line against the current official text.": "በጥቅም ላይ ነው። አሁን ካለው ኦፊሴላዊ ጽሑፍ ጋር ገና መስመር በመስመር አልተመረመረም።",
   "Tax rules & law updates": "የግብር ደንቦችና የሕግ ማሻሻያዎች",

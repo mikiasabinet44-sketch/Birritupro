@@ -6,23 +6,22 @@
  * and the entries in law_updates are what the app then acts on. Each rule says what the app currently
  * uses, what a source reports, and whether the two agree.
  */
-import { RATES, INCOME_TAX_BRACKETS } from "./taxEngine.js";
+import { RATES } from "./taxEngine.js";
 
-export type RuleStatus = "unchecked" | "review";
+export type RuleStatus = "unchecked" | "review" | "applied";
 export interface Rule {
   id: string;
   topic: string;
   title: string;
   inApp: string;          // what the calculations use today
   reported: string | null; // what a source reports as the current rule, when it differs or adds detail
-  status: RuleStatus;      // review = a source reports a change the app has not made yet
+  status: RuleStatus;      // review = a source reports a change the app has not made yet; applied = the app follows the new rule (from summaries)
   note: string;
   sourceName: string;
   sourceUrl: string;
 }
 
 const pct = (n: number) => `${+(n * 100).toFixed(2)}%`;
-const lastBracket = INCOME_TAX_BRACKETS[INCOME_TAX_BRACKETS.length - 2];
 
 export const OFFICIAL_SOURCES = [
   { name: "Ministry of Revenues", url: "https://mor.gov.et" },
@@ -33,19 +32,19 @@ export function ruleRegister(): Rule[] {
   return [
     {
       id: "income_tax_brackets", topic: "income_tax", title: "Employment income tax (monthly brackets)",
-      inApp: `0% up to ETB ${INCOME_TAX_BRACKETS[0].upTo}, rising to ${pct(INCOME_TAX_BRACKETS[INCOME_TAX_BRACKETS.length - 1].rate)} above ETB ${lastBracket.upTo.toLocaleString("en-US")} (Proclamation 979/2016)`,
-      reported: "0% up to ETB 2,000, 15% to 4,000, 20% to 7,000, 25% to 10,000, 30% to 14,000 and 35% above ETB 14,000 (Income Tax (Amendment) Proclamation No. 1395/2025)",
-      status: "review",
-      note: "A 2025 amendment is reported to have replaced the 2016 brackets. The app still uses the 2016 ones, so payslips and PAYE may be off. Confirm against the official text before changing payroll.",
-      sourceName: "EY Global Tax Alert, 17 Dec 2025 (a summary, not the law)", sourceUrl: "https://www.ey.com/en_gl/technical/tax-alerts/ethiopia-issues-a-new-income-tax-proclamation",
+      inApp: "From July 2025: 0% up to ETB 2,000, 15% to 4,000, 20% to 7,000, 25% to 10,000, 30% to 14,000 and 35% above ETB 14,000 (Proclamation 1395/2025). Earlier months keep the 2016 brackets.",
+      reported: "The same brackets in the Grant Thornton, Chambers, DLA Piper and KPMG summaries (Article 11, effective 8 July 2025).",
+      status: "applied",
+      note: "Updated in the app. This follows law-firm summaries, not the gazette text, so confirm it against the official text or with your accountant.",
+      sourceName: "Grant Thornton summary of Proclamation 1395/2025 (not the law)", sourceUrl: "https://www.grantthornton.co.za/contentassets/ce5090787a8a45cd8a75112a822e8350/new-income-tax-amendment.pdf",
     },
     {
       id: "withholding", topic: "withholding", title: "Withholding tax on domestic payments",
-      inApp: `${pct(RATES.withholdingRate)} on qualifying purchases`,
-      reported: "3% on goods over ETB 20,000 and services over ETB 10,000; 30% when the supplier has no TIN or business licence (same proclamation, from 7 Aug 2025)",
-      status: "review",
-      note: "The rate and the thresholds are reported to have changed. The app has one flat rate and no thresholds.",
-      sourceName: "EY Global Tax Alert, 17 Dec 2025 (a summary, not the law)", sourceUrl: "https://www.ey.com/en_gl/technical/tax-alerts/ethiopia-issues-a-new-income-tax-proclamation",
+      inApp: "From August 2025: 3% on a single payment for goods over ETB 20,000. Before that: 2% over ETB 10,000.",
+      reported: "3% on goods over ETB 20,000 and services over ETB 10,000; 30% when the supplier has no TIN or business licence; micro-enterprises, registered companies, government bodies and non-profits are excluded (Article 97, from 7 Aug 2025).",
+      status: "applied",
+      note: "Goods are tested payment by payment. The app does not yet separate services, check supplier TINs or apply the exclusions, so confirm the withholding before you file.",
+      sourceName: "Grant Thornton summary of Proclamation 1395/2025 (not the law)", sourceUrl: "https://www.grantthornton.co.za/contentassets/ce5090787a8a45cd8a75112a822e8350/new-income-tax-amendment.pdf",
     },
     {
       id: "vat_rate", topic: "vat", title: "VAT standard rate",

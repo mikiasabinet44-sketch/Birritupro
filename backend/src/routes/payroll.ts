@@ -153,6 +153,7 @@ payrollRouter.post("/runs", (req, res) => {
         basicSalary: emp.basic_salary,
         taxableAllowance: emp.other_allowance,
         nonTaxableAllowance: emp.transport_allowance,
+        period,
       });
       insertPayslip.run(
         nanoid(), runId, emp.id, emp.basic_salary, emp.other_allowance, emp.transport_allowance,

@@ -1,7 +1,7 @@
 import { createRouter } from "../lib/httpRouter.js";
 import { nanoid } from "../lib/id.js";
 import db from "../db/index.js";
-import { calcVat, calcWithholding, RATES } from "../lib/taxEngine.js";
+import { calcVat, calcWithholding, withholdingRule, RATES } from "../lib/taxEngine.js";
 import { ruleRegister, OFFICIAL_SOURCES } from "../lib/taxRules.js";
 import { requireAdmin } from "../lib/apikeys.js";
 import { HttpError } from "../lib/httpRouter.js";
@@ -86,8 +86,10 @@ taxRouter.post("/compute/:period", (req, res) => {
   const expenseTxns = db.prepare(
     `SELECT amount, input_vat FROM transactions WHERE date LIKE ? AND amount < 0 AND category = 'Supplies & Inventory'`
   ).all(`${period}%`) as any[];
-  const whBase = round2(expenseTxns.reduce((s, t) => s + Math.abs(t.amount) - (t.input_vat ?? 0), 0));
-  const whAmount = calcWithholding(whBase);
+  // Each payment is tested on its own: withholding only applies to a payment over the threshold (ETB 20,000 for goods since Aug 2025).
+  const preVat = expenseTxns.map((t) => Math.abs(t.amount) - (t.input_vat ?? 0));
+  const whBase = round2(preVat.filter((v) => v > withholdingRule(period).goodsThreshold).reduce((a, v) => a + v, 0));
+  const whAmount = round2(preVat.reduce((a, v) => a + calcWithholding(v, period, "goods"), 0));
 
   const vatLocked = !upsert(period, "vat", vatBase, netVat, { outputVat: vatAmount, inputVat, netVat, creditCarriedForward: netVat < 0 ? -netVat : 0 });
   const whLocked = !upsert(period, "withholding", whBase, whAmount);
