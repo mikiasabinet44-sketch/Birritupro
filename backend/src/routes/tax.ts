@@ -2,6 +2,9 @@ import { createRouter } from "../lib/httpRouter.js";
 import { nanoid } from "../lib/id.js";
 import db from "../db/index.js";
 import { calcVat, calcWithholding, RATES } from "../lib/taxEngine.js";
+import { ruleRegister, OFFICIAL_SOURCES } from "../lib/taxRules.js";
+import { requireAdmin } from "../lib/apikeys.js";
+import { HttpError } from "../lib/httpRouter.js";
 
 export const taxRouter = createRouter();
 
@@ -16,6 +19,36 @@ taxRouter.patch("/filings/:id/status", (req, res) => {
 });
 
 taxRouter.get("/rates", (_req, res) => res.json(RATES));
+
+/** The rules the app uses, what sources report, and the law updates Birritu has published. */
+taxRouter.get("/rules", (_req, res) => {
+  res.json({
+    rules: ruleRegister(),
+    updates: db.prepare(`SELECT * FROM law_updates ORDER BY (status = 'open') DESC, published_at DESC LIMIT 50`).all(),
+    sources: OFFICIAL_SOURCES,
+  });
+});
+
+/** Publish a law update to every user of this server (admin only). */
+taxRouter.post("/updates", (req, res) => {
+  requireAdmin(req);
+  const b = req.body ?? {};
+  const title = String(b.title ?? "").trim(), summary = String(b.summary ?? "").trim();
+  if (!title || !summary) throw new HttpError(400, "title and summary are required");
+  const date = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+  const id = nanoid();
+  db.prepare(`INSERT INTO law_updates (id, published_at, effective_from, topic, title, summary, source_name, source_url, severity) VALUES (?,?,?,?,?,?,?,?,?)`)
+    .run(id, date(b.publishedAt) ?? new Date().toISOString().slice(0, 10), date(b.effectiveFrom), String(b.topic ?? "other"), title, summary, b.sourceName ?? null, /^https?:\/\//.test(b.sourceUrl ?? "") ? b.sourceUrl : null, ["high", "medium", "low"].includes(b.severity) ? b.severity : "medium");
+  res.status(201).json({ id });
+});
+
+/** Mark an update as dealt with (admin only), e.g. once the app's numbers match the new law. */
+taxRouter.patch("/updates/:id", (req, res) => {
+  requireAdmin(req);
+  const status = req.body?.status === "open" ? "open" : "resolved";
+  db.prepare(`UPDATE law_updates SET status = ? WHERE id = ?`).run(status, req.params.id);
+  res.json({ ok: true });
+});
 
 /**
  * Computes net VAT for a period (output VAT on invoices issued, less input VAT paid on purchases),

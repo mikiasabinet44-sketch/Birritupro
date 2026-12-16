@@ -331,3 +331,19 @@ CREATE TABLE IF NOT EXISTS cash_events (
   transaction_id TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+
+-- Law and directive updates that Birritu publishes to its users (shown in the bell, Today and the Tax rules section).
+CREATE TABLE IF NOT EXISTS law_updates (
+  id TEXT PRIMARY KEY,
+  published_at TEXT NOT NULL,        -- YYYY-MM-DD
+  effective_from TEXT,               -- YYYY-MM-DD, when the change starts to apply
+  topic TEXT NOT NULL,               -- e.g. income_tax, withholding, vat, pension, deadline, e_invoice
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  source_name TEXT,
+  source_url TEXT,
+  severity TEXT NOT NULL DEFAULT 'medium' CHECK (severity IN ('high','medium','low')),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','resolved')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

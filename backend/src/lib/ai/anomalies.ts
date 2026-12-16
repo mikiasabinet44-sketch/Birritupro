@@ -1,3 +1,4 @@
+import { ruleRegister, payeDeadline } from "../taxRules.js";
 import db from "../../db/index.js";
 import { round2, todayStr } from "../branch.js";
 import { tokenize } from "./learner.js";
@@ -161,6 +162,18 @@ export function detectAnomalies(branchId: string | null): Insight[] {
     const d = dayDiff(f.due_date, today);
     if (d < 0) add({ severity: "high", kind: "tax_overdue", title: `${f.tax_type.replace(/_/g, " ")} filing for ${f.period} is ${-d} day(s) overdue`, detail: `${money(f.tax_amount)} was due ${f.due_date}.` });
     else if (d <= 5) add({ severity: "medium", kind: "tax_due_soon", title: `${f.tax_type.replace(/_/g, " ")} filing for ${f.period} is due in ${d} day(s)`, detail: `${money(f.tax_amount)} due ${f.due_date}.` });
+  }
+
+  // 9. Law updates, rules that may be out of date, and the Ethiopian-calendar PAYE date.
+  const updates = db.prepare(`SELECT title, summary, severity, effective_from FROM law_updates WHERE status = 'open' ORDER BY published_at DESC LIMIT 5`).all() as any[];
+  for (const u of updates) add({ severity: u.severity, kind: "law_update", title: `Tax law update: ${u.title}`, detail: `${u.summary}${u.effective_from ? ` Effective ${u.effective_from}.` : ""} See Taxes, Tax rules.` });
+  const stale = ruleRegister().filter((r) => r.status === "review");
+  if (stale.length > 0) add({ severity: "medium", kind: "tax_rules_review", title: `${stale.length} tax rule(s) in the app may be out of date`, detail: `${stale.map((r) => r.title).join("; ")}. Check payslips and withholding with your accountant. See Taxes, Tax rules.` });
+  const payeRows = db.prepare(`SELECT period, tax_amount FROM tax_filings WHERE tax_type = 'income_tax_payroll' AND status = 'due' AND tax_amount > 0`).all() as any[];
+  for (const f of payeRows) {
+    const legal = payeDeadline(f.period), d = dayDiff(legal, today);
+    if (d < 0) add({ severity: "high", kind: "paye_legal_overdue", title: `PAYE for ${f.period} passed its Ethiopian-calendar deadline (${legal})`, detail: `${money(f.tax_amount)} is still marked due. Late payment can carry penalties.` });
+    else if (d <= 10) add({ severity: "medium", kind: "paye_legal_due", title: `PAYE for ${f.period} is due by ${legal} (${d} day(s))`, detail: `${money(f.tax_amount)}. Withheld income tax is due by the end of the following Ethiopian month.` });
   }
 
   for (const i of salesInsights(branchId)) add(i);

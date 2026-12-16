@@ -1,0 +1,94 @@
+/**
+ * What Birritu knows about Ethiopian tax rules, and how sure it is.
+ *
+ * The official texts are published by the Ministry of Revenues (mor.gov.et) and the Ministry of Justice
+ * (laws.moj.gov.et). Birritu does not read those sites by itself: a person reads them, and the rules below
+ * and the entries in law_updates are what the app then acts on. Each rule says what the app currently
+ * uses, what a source reports, and whether the two agree.
+ */
+import { RATES, INCOME_TAX_BRACKETS } from "./taxEngine.js";
+
+export type RuleStatus = "unchecked" | "review";
+export interface Rule {
+  id: string;
+  topic: string;
+  title: string;
+  inApp: string;          // what the calculations use today
+  reported: string | null; // what a source reports as the current rule, when it differs or adds detail
+  status: RuleStatus;      // review = a source reports a change the app has not made yet
+  note: string;
+  sourceName: string;
+  sourceUrl: string;
+}
+
+const pct = (n: number) => `${+(n * 100).toFixed(2)}%`;
+const lastBracket = INCOME_TAX_BRACKETS[INCOME_TAX_BRACKETS.length - 2];
+
+export const OFFICIAL_SOURCES = [
+  { name: "Ministry of Revenues", url: "https://mor.gov.et" },
+  { name: "Ministry of Justice: Laws of Ethiopia", url: "https://laws.moj.gov.et" },
+];
+
+export function ruleRegister(): Rule[] {
+  return [
+    {
+      id: "income_tax_brackets", topic: "income_tax", title: "Employment income tax (monthly brackets)",
+      inApp: `0% up to ETB ${INCOME_TAX_BRACKETS[0].upTo}, rising to ${pct(INCOME_TAX_BRACKETS[INCOME_TAX_BRACKETS.length - 1].rate)} above ETB ${lastBracket.upTo.toLocaleString("en-US")} (Proclamation 979/2016)`,
+      reported: "0% up to ETB 2,000, 15% to 4,000, 20% to 7,000, 25% to 10,000, 30% to 14,000 and 35% above ETB 14,000 (Income Tax (Amendment) Proclamation No. 1395/2025)",
+      status: "review",
+      note: "A 2025 amendment is reported to have replaced the 2016 brackets. The app still uses the 2016 ones, so payslips and PAYE may be off. Confirm against the official text before changing payroll.",
+      sourceName: "EY Global Tax Alert, 17 Dec 2025 (a summary, not the law)", sourceUrl: "https://www.ey.com/en_gl/technical/tax-alerts/ethiopia-issues-a-new-income-tax-proclamation",
+    },
+    {
+      id: "withholding", topic: "withholding", title: "Withholding tax on domestic payments",
+      inApp: `${pct(RATES.withholdingRate)} on qualifying purchases`,
+      reported: "3% on goods over ETB 20,000 and services over ETB 10,000; 30% when the supplier has no TIN or business licence (same proclamation, from 7 Aug 2025)",
+      status: "review",
+      note: "The rate and the thresholds are reported to have changed. The app has one flat rate and no thresholds.",
+      sourceName: "EY Global Tax Alert, 17 Dec 2025 (a summary, not the law)", sourceUrl: "https://www.ey.com/en_gl/technical/tax-alerts/ethiopia-issues-a-new-income-tax-proclamation",
+    },
+    {
+      id: "vat_rate", topic: "vat", title: "VAT standard rate",
+      inApp: pct(RATES.vatRate), reported: null, status: "unchecked",
+      note: "In use. Not yet checked line by line against the current official text.",
+      sourceName: "Ministry of Revenues", sourceUrl: "https://mor.gov.et",
+    },
+    {
+      id: "pension", topic: "pension", title: "Pension contributions (private organizations)",
+      inApp: `${pct(RATES.pensionEmployeeRate)} employee and ${pct(RATES.pensionEmployerRate)} employer, on basic salary`,
+      reported: null, status: "unchecked",
+      note: "In use. Not yet checked against the current official text. Public-sector employers follow separate rules.",
+      sourceName: "Ministry of Justice: Laws of Ethiopia", sourceUrl: "https://laws.moj.gov.et",
+    },
+    {
+      id: "paye_deadline", topic: "deadline", title: "When PAYE must be paid",
+      inApp: "Reminders from the filing due date (Gregorian month)",
+      reported: "Withheld employment income tax is due by the end of the month after the income month, counted in the Ethiopian calendar. For December pay that is about 7 or 8 February.",
+      status: "unchecked",
+      note: "Birritu now also warns about this Ethiopian-calendar date. Confirm the exact day with the Ministry.",
+      sourceName: "PwC Worldwide Tax Summaries: Ethiopia", sourceUrl: "https://taxsummaries.pwc.com/ethiopia/individual/tax-administration",
+    },
+  ];
+}
+
+// ---------- Ethiopian calendar (same maths as the pickers in the app)
+const EC_BASE = 1723856;
+const gToJdn = (y: number, m: number, d: number) => { const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3; return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045; };
+const jdnToG = (j: number) => { const a = j + 32044, b = Math.floor((4 * a + 3) / 146097), c = a - Math.floor(146097 * b / 4), d = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * d / 4), m = Math.floor((5 * e + 2) / 153); return { y: 100 * b + d - 4800 + Math.floor(m / 10), m: m + 3 - 12 * Math.floor(m / 10), d: e - Math.floor((153 * m + 2) / 5) + 1 }; };
+const jdnToEth = (j: number) => { const r = (j - EC_BASE) % 1461, n = (r % 365) + 365 * Math.floor(r / 1460); return { y: 4 * Math.floor((j - EC_BASE) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460), m: Math.floor(n / 30) + 1, d: (n % 30) + 1 }; };
+const ethToJdn = (y: number, m: number, d: number) => EC_BASE + 365 * y + Math.floor(y / 4) + 30 * (m - 1) + d - 1;
+const ecLen = (y: number, m: number) => (m < 13 ? 30 : y % 4 === 3 ? 6 : 5);
+const iso = (g: { y: number; m: number; d: number }) => `${g.y}-${String(g.m).padStart(2, "0")}-${String(g.d).padStart(2, "0")}`;
+
+/**
+ * Legal date for paying PAYE withheld on income of the Gregorian month `period` (YYYY-MM):
+ * the last day of the Ethiopian month after the one in which that Gregorian month ends. Returns YYYY-MM-DD.
+ */
+export function payeDeadline(period: string): string {
+  const y = +period.slice(0, 4), m = +period.slice(5, 7);
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const e = jdnToEth(gToJdn(y, m, lastDay));
+  let ey = e.y, em = e.m + 1;
+  if (em > 13) { em = 1; ey += 1; }
+  return iso(jdnToG(ethToJdn(ey, em, ecLen(ey, em))));
+}

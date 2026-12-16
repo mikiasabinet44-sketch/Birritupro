@@ -82,4 +82,16 @@ export function setSetting(key: string, value: string) {
   db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(key, value);
 }
 
+// Baseline law update every server starts with (added once, on any database, new or old).
+{
+  const title = "Income Tax (Amendment) Proclamation No. 1395/2025";
+  const have = db.prepare(`SELECT 1 FROM law_updates WHERE title = ?`).get(title);
+  if (!have) {
+    db.prepare(`INSERT INTO law_updates (id, published_at, effective_from, topic, title, summary, source_name, source_url, severity) VALUES (?,?,?,?,?,?,?,?,?)`).run(
+      "law-1395-2025", "2025-12-17", "2025-07-08", "income_tax", title,
+      "Reported changes: new monthly employment income tax brackets (0% to ETB 2,000 up to 35% above ETB 14,000) and withholding of 3% on goods over ETB 20,000 and services over ETB 10,000. Birritu has not changed its payroll calculation yet; confirm against the official text first.",
+      "EY Global Tax Alert (a summary, not the law)", "https://www.ey.com/en_gl/technical/tax-alerts/ethiopia-issues-a-new-income-tax-proclamation", "high");
+  }
+}
+
 export default db;

@@ -685,3 +685,15 @@ html[lang="am"] .nav-item span, html[lang="am"] .btn, html[lang="am"] .tab-btn, 
 /* "View detail" sits a little higher on the wallet cards */
 .wc-bottom .wc-btn { position: relative; top: -14px; }
 @media (max-width: 860px) { .wc-bottom .wc-btn { top: 0; } }
+
+.law-card { border: 1px solid var(--border); border-left: 4px solid #cfa240; background: #fffaf0; border-radius: 12px; padding: 12px 14px; margin: 10px 0; display: grid; gap: 6px; }
+.law-card.law-high { border-left-color: #b3261e; background: #fff6f4; }
+.law-card.law-low { border-left-color: #8a8a8a; background: #fafaf7; }
+.law-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+#law-panel td, #law-panel th { vertical-align: top; }
+
+.rule-list { display: grid; gap: 12px; padding-top: 0; }
+.rule-row { border-top: 1px solid var(--border); padding-top: 12px; display: grid; gap: 8px; }
+.rule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.rule-label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #6b6b60); margin-bottom: 2px; }
+@media (max-width: 760px) { .rule-grid { grid-template-columns: 1fr; } }

@@ -2,6 +2,13 @@
 // a carried part that has its own translation (a bank, a period, "today") is translated too.
 // Order matters: the first pattern that fits wins, so the more specific ones come first.
 window.AM_PATTERNS = [
+  ["Effective {x}", "ተግባራዊ የሚሆነው {x}"],
+  ["Effective {x}.", "ተግባራዊ የሚሆነው {x}።"],
+  ["Published {x}", "የታተመው {x}"],
+  ["Tax law update: {x}", "የግብር ሕግ ማሻሻያ፦ {x}"],
+  ["{n} tax rule(s) in the app may be out of date", "በመተግበሪያው ውስጥ ያሉ {n} የግብር ደንቦች ጊዜ ያለፈባቸው ሊሆኑ ይችላሉ"],
+  ["PAYE for {k} passed its Ethiopian-calendar deadline ({x})", "የ{k} የሠራተኛ ገቢ ግብር ከኢትዮጵያ ዘመን አቆጣጠር የመጨረሻ ቀኑ ({x}) አልፏል"],
+  ["PAYE for {k} is due by {x} ({n} day(s))", "የ{k} የሠራተኛ ገቢ ግብር እስከ {x} ድረስ መከፈል አለበት ({n} ቀን)"],
   ["Last known balance", "የመጨረሻ የታወቀ ቀሪ ሂሳብ"],
   ["No balance message yet for {x}.", "ለ{x} ገና የቀሪ ሂሳብ መልእክት አልደረሰም።"],
   // ---- Home: briefing and alerts

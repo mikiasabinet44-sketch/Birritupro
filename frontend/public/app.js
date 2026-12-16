@@ -786,10 +786,38 @@ async function renderPayroll(view, initialTab = "employees") {
 
 // ------------------------------------------------------------------- Tax
 
+function lawPanelHtml(law) {
+  const sev = { high: "danger", medium: "warn", low: "muted" };
+  const updates = law.updates.filter((u) => u.status === "open");
+  const updHtml = updates.length
+    ? updates.map((u) => `<div class="law-card law-${esc(u.severity)}">
+        <div class="law-head"><b>${esc(u.title)}</b>${pill(u.severity === "high" ? "Important" : u.severity === "medium" ? "Check" : "Note", sev[u.severity] ?? "muted")}</div>
+        <div class="small">${esc(u.summary)}</div>
+        <div class="small muted">${u.effective_from ? `<span>Effective ${esc(u.effective_from)}</span> · ` : ""}<span>Published ${esc(u.published_at)}</span>${u.source_url ? " · " : ""}${u.source_url ? `<a href="${esc(u.source_url)}" target="_blank" rel="noopener noreferrer">${esc(u.source_name || "Source")}</a>` : ""}</div></div>`).join("")
+    : `<p class="small muted">No open law updates.</p>`;
+  const ruleHtml = law.rules.map((r) => `<div class="rule-row">
+      <div class="law-head"><b>${esc(r.title)}</b>${r.status === "review" ? pill("Check before relying on it", "warn") : pill("Not yet verified", "muted")}</div>
+      <div class="rule-grid">
+        <div><div class="rule-label">What the app uses</div><div class="small">${esc(r.inApp)}</div></div>
+        <div><div class="rule-label">What a source reports</div><div class="small">${r.reported ? esc(r.reported) : `<span class="muted">Nothing different reported</span>`}</div></div>
+      </div>
+      <div class="small muted">${esc(r.note)} <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(r.sourceName)}</a></div></div>`).join("");
+  return `<div class="panel" id="law-panel">
+    <div class="panel-head"><h3>Tax rules &amp; law updates</h3>
+      <span class="small muted">Official texts: ${law.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`).join(" · ")}</span></div>
+    <div class="panel-body">
+      <p class="small muted">Birritu does not read the government websites by itself. The rules below are what the app uses today, next to what published sources report. When a law changes, Birritu posts an update here and in the bell. Confirm figures with the official text or your accountant before filing.</p>
+      ${updHtml}
+    </div>
+    <div class="panel-body rule-list">${ruleHtml}</div>
+  </div>`;
+}
+
 async function renderTax(view) {
   document.getElementById("page-actions").innerHTML = "";
   const filings = Period.filter(await api("/tax/filings"), "period");
   const rates = await api("/tax/rates");
+  const law = await api("/tax/rules").catch(() => null);
 
   view.innerHTML = `
     <div class="grid-cards">
@@ -810,6 +838,7 @@ async function renderTax(view) {
         <p class="small muted"><b>VAT</b> = VAT charged on invoices issued that month (less registered credit notes) <b>minus input VAT</b> you recorded on purchases that month. A negative result is a VAT credit; it is shown but <b>not</b> carried into later months automatically. <b>Withholding</b> comes from "Supplies &amp; Inventory" expenses (pre-VAT value). Payroll income tax &amp; pension are added when a payroll run is finalized. A filing marked filed/paid is locked and will not change on recompute.</p>
       </div>
     </div>
+    ${law ? lawPanelHtml(law) : ""}
     <div class="panel">
       <div class="panel-head"><h3>Tax filings</h3></div>
       <div id="filings-table"></div>
