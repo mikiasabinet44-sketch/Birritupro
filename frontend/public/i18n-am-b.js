@@ -1,6 +1,22 @@
 // Amharic (አማርኛ) words for Birritu, part 2: Sales & cash, Invoices, Staff pay, Taxes, Stock, e-Invoices, Ask your books, settings, and the customer pay page.
 window.AM_DICT = window.AM_DICT || {};
 Object.assign(window.AM_DICT, {
+  "Late payment penalty and interest": "የዘገየ ክፍያ ቅጣትና ወለድ",
+  "Overdue filings raise an alert that shows an estimated late penalty. Interest is not calculated.": "የዘገዩ ማስገቢያዎች የተገመተ የዘገየ ክፍያ ቅጣት የሚያሳይ ማስጠንቀቂያ ያስነሳሉ። ወለድ አይሰላም።",
+  "Article 105: 5% of the unpaid tax for the first month or part of a month after the due date, then 2% for each further month or part of a month, up to the amount of the tax. Article 37: simple daily interest at the highest commercial lending rate of the previous quarter plus 15%. A due date on a Saturday, Sunday or public holiday moves to the next business day (Article 83).": "አንቀጽ 105፦ ከመክፈያ ቀኑ በኋላ ለመጀመሪያው ወር ወይም ለወር ክፍል ካልተከፈለው ግብር 5%፣ ከዚያ በኋላ ለእያንዳንዱ ተጨማሪ ወር ወይም የወር ክፍል 2%፣ ከግብሩ መጠን ሳያልፍ። አንቀጽ 37፦ ባለፈው ሩብ ዓመት ከነበረው ከፍተኛ የንግድ ብድር ወለድ መጠን ላይ 15% ተጨምሮ በየቀኑ የሚሰላ ቀላል ወለድ። መክፈያ ቀኑ ቅዳሜ፣ እሑድ ወይም የሕዝብ በዓል ላይ ቢውል ወደሚቀጥለው የሥራ ቀን ይዛወራል (አንቀጽ 83)።",
+  "The penalty shown is an estimate and the app does not know public holidays. The Authority's own assessment is the one that counts.": "የሚታየው ቅጣት ግምት ነው፤ መተግበሪያውም የሕዝብ በዓላትን አያውቅም። የሚቆጠረው የባለሥልጣኑ የራሱ ግምገማ ነው።",
+  "Tax Administration Proclamation 983/2016 (official text)": "የታክስ አስተዳደር አዋጅ ቁጥር 983/2016 (ኦፊሴላዊ ጽሑፍ)",
+  "Penalty for not withholding or not paying withheld tax": "ግብር ባለመቁረጥ ወይም የተቆረጠ ግብር ባለመክፈል ቅጣት",
+  "Not calculated.": "አይሰላም።",
+  "10% of the tax that should have been withheld, or that was withheld and not paid to the Authority (Article 106(1)). The manager and the chief accountant each owe ETB 2,000 on top.": "መቆረጥ ከነበረበት ወይም ተቆርጦ ለባለሥልጣኑ ካልተከፈለ ግብር 10% (አንቀጽ 106(1))። ሥራ አስኪያጁና ዋናው ሂሳብ ሹም በተጨማሪ እያንዳንዳቸው 2,000 ብር ይከፍላሉ።",
+  "Shown for information. Confirm with the Authority whether your business must withhold.": "ለመረጃ ብቻ የቀረበ ነው። ንግድዎ መቁረጥ እንዳለበት ከባለሥልጣኑ ጋር ያረጋግጡ።",
+  "Tax Administration Proclamation 983/2016 and amendment 1434/2026 (official text)": "የታክስ አስተዳደር አዋጅ ቁጥር 983/2016 እና ማሻሻያ 1434/2026 (ኦፊሴላዊ ጽሑፍ)",
+  "Tax invoice and e-invoice duties": "የታክስ ደረሰኝና የኢ-ደረሰኝ ግዴታዎች",
+  "Birritu Pro creates numbered invoices. Registering e-invoices with the Ministry is only in test mode and is not connected.": "ብሪቱ ፕሮ ቁጥር ያላቸው ደረሰኞችን ይፈጥራል። ኢ-ደረሰኞችን ከሚኒስቴሩ ጋር ማስመዝገብ በሙከራ ሁኔታ ብቻ ነው፤ አልተገናኘም።",
+  "Not issuing a tax invoice when required costs ETB 100,000 for each invoice not issued, and the Authority cannot waive it (Article 125, from Proclamation 1434/2026, in force from 30 July 2026). Understating the price on an invoice is a criminal offence. The Authority will issue a directive on electronic tax systems and QR-coded e-invoices.": "የታክስ ደረሰኝ መስጠት በሚያስፈልግበት ጊዜ አለመስጠት ላልተሰጠ ለእያንዳንዱ ደረሰኝ 100,000 ብር ያስቀጣል፤ ባለሥልጣኑም ሊተወው አይችልም (አንቀጽ 125፣ ከአዋጅ ቁጥር 1434/2026፣ ከሐምሌ 30 ቀን 2026 ጀምሮ ተፈጻሚ)። በደረሰኝ ላይ ዋጋን አሳንሶ መጻፍ ወንጀል ነው። ባለሥልጣኑ ስለ ኤሌክትሮኒክ የታክስ ሥርዓትና ፈጣን ምላሽ ኮድ (QR) ስላላቸው ኢ-ደረሰኞች መመሪያ ያወጣል።",
+  "Issue a tax invoice every time one is required. Watch for the Authority's e-invoice directive before relying on the test mode.": "የታክስ ደረሰኝ በሚያስፈልግ ቁጥር ሁሉ ይስጡ። በሙከራ ሁኔታው ላይ ከመመካትዎ በፊት የባለሥልጣኑን የኢ-ደረሰኝ መመሪያ ይጠብቁ።",
+  "Proclamation 1434/2026, Federal Negarit Gazette No. 48, 30 July 2026 (official text)": "አዋጅ ቁጥር 1434/2026፣ የፌዴራል ነጋሪት ጋዜጣ ቁጥር 48፣ ሐምሌ 30 ቀን 2026 (ኦፊሴላዊ ጽሑፍ)",
+  "Birritu now also warns about this Ethiopian-calendar date, moved to Monday when it falls on a weekend. Confirm the exact day with the Ministry.": "ብሪቱ አሁን ስለዚህ የኢትዮጵያ ዘመን አቆጣጠር ቀንም ያስጠነቅቃል፤ ቀኑ ቅዳሜ ወይም እሑድ ላይ ቢውል ወደ ሰኞ ይዛወራል። ትክክለኛውን ቀን ከሚኒስቴሩ ጋር ያረጋግጡ።",
   "Checked against the official text": "ከኦፊሴላዊው ጽሑፍ ጋር ተረጋግጧል",
   "Article 11 of the official text has exactly these brackets. It applies to income derived from 8 July 2025.": "የኦፊሴላዊው ጽሑፍ አንቀጽ 11 ልክ እነዚህ እርከኖች አሉት። ከሐምሌ 8 ቀን 2025 ጀምሮ ለተገኘ ገቢ ተፈጻሚ ነው።",
   "Checked against the official gazette text.": "ከኦፊሴላዊው የጋዜጣ ጽሑፍ ጋር ተረጋግጧል።",

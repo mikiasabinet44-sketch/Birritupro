@@ -1,4 +1,4 @@
-import { ruleRegister, payeDeadline } from "../taxRules.js";
+import { ruleRegister, payeDeadline, latePenaltyEstimate } from "../taxRules.js";
 import db from "../../db/index.js";
 import { round2, todayStr } from "../branch.js";
 import { tokenize } from "./learner.js";
@@ -160,7 +160,7 @@ export function detectAnomalies(branchId: string | null): Insight[] {
   const filings = db.prepare(`SELECT period, tax_type, tax_amount, due_date FROM tax_filings WHERE status = 'due' AND due_date IS NOT NULL`).all() as any[];
   for (const f of filings) {
     const d = dayDiff(f.due_date, today);
-    if (d < 0) add({ severity: "high", kind: "tax_overdue", title: `${f.tax_type.replace(/_/g, " ")} filing for ${f.period} is ${-d} day(s) overdue`, detail: `${money(f.tax_amount)} was due ${f.due_date}.` });
+    if (d < 0) add({ severity: "high", kind: "tax_overdue", title: `${f.tax_type.replace(/_/g, " ")} filing for ${f.period} is ${-d} day(s) overdue`, detail: `${money(f.tax_amount)} was due ${f.due_date}.${latePenaltyEstimate(f.tax_amount, -d) > 0 ? ` If it stays unpaid the late penalty is about ${money(latePenaltyEstimate(f.tax_amount, -d))}, plus interest.` : ""}` });
     else if (d <= 5) add({ severity: "medium", kind: "tax_due_soon", title: `${f.tax_type.replace(/_/g, " ")} filing for ${f.period} is due in ${d} day(s)`, detail: `${money(f.tax_amount)} due ${f.due_date}.` });
   }
 
@@ -172,7 +172,7 @@ export function detectAnomalies(branchId: string | null): Insight[] {
   const payeRows = db.prepare(`SELECT period, tax_amount FROM tax_filings WHERE tax_type = 'income_tax_payroll' AND status = 'due' AND tax_amount > 0`).all() as any[];
   for (const f of payeRows) {
     const legal = payeDeadline(f.period), d = dayDiff(legal, today);
-    if (d < 0) add({ severity: "high", kind: "paye_legal_overdue", title: `PAYE for ${f.period} passed its Ethiopian-calendar deadline (${legal})`, detail: `${money(f.tax_amount)} is still marked due. Late payment can carry penalties.` });
+    if (d < 0) add({ severity: "high", kind: "paye_legal_overdue", title: `PAYE for ${f.period} passed its Ethiopian-calendar deadline (${legal})`, detail: `${money(f.tax_amount)} is still marked due.${latePenaltyEstimate(f.tax_amount, -d) > 0 ? ` The late penalty is about ${money(latePenaltyEstimate(f.tax_amount, -d))}, plus interest.` : " Late payment carries a penalty and interest."}` });
     else if (d <= 10) add({ severity: "medium", kind: "paye_legal_due", title: `PAYE for ${f.period} is due by ${legal} (${d} day(s))`, detail: `${money(f.tax_amount)}. Withheld income tax is due by the end of the following Ethiopian month.` });
   }
 

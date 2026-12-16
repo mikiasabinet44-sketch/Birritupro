@@ -47,6 +47,30 @@ export function ruleRegister(): Rule[] {
       sourceName: "Federal Negarit Gazette No. 64, 1 Sept 2025: Proclamation 1395/2025 (official text)", sourceUrl: "https://www.mor.gov.et/domestic-law-proclamation",
     },
     {
+      id: "late_payment", topic: "penalties", title: "Late payment penalty and interest",
+      inApp: "Overdue filings raise an alert that shows an estimated late penalty. Interest is not calculated.",
+      reported: "Article 105: 5% of the unpaid tax for the first month or part of a month after the due date, then 2% for each further month or part of a month, up to the amount of the tax. Article 37: simple daily interest at the highest commercial lending rate of the previous quarter plus 15%. A due date on a Saturday, Sunday or public holiday moves to the next business day (Article 83).",
+      status: "verified",
+      note: "The penalty shown is an estimate and the app does not know public holidays. The Authority's own assessment is the one that counts.",
+      sourceName: "Tax Administration Proclamation 983/2016 (official text)", sourceUrl: "https://www.mor.gov.et/domestic-law-proclamation",
+    },
+    {
+      id: "withholding_penalty", topic: "penalties", title: "Penalty for not withholding or not paying withheld tax",
+      inApp: "Not calculated.",
+      reported: "10% of the tax that should have been withheld, or that was withheld and not paid to the Authority (Article 106(1)). The manager and the chief accountant each owe ETB 2,000 on top.",
+      status: "verified",
+      note: "Shown for information. Confirm with the Authority whether your business must withhold.",
+      sourceName: "Tax Administration Proclamation 983/2016 and amendment 1434/2026 (official text)", sourceUrl: "https://www.mor.gov.et/domestic-law-proclamation",
+    },
+    {
+      id: "tax_invoice", topic: "invoices", title: "Tax invoice and e-invoice duties",
+      inApp: "Birritu Pro creates numbered invoices. Registering e-invoices with the Ministry is only in test mode and is not connected.",
+      reported: "Not issuing a tax invoice when required costs ETB 100,000 for each invoice not issued, and the Authority cannot waive it (Article 125, from Proclamation 1434/2026, in force from 30 July 2026). Understating the price on an invoice is a criminal offence. The Authority will issue a directive on electronic tax systems and QR-coded e-invoices.",
+      status: "verified",
+      note: "Issue a tax invoice every time one is required. Watch for the Authority's e-invoice directive before relying on the test mode.",
+      sourceName: "Proclamation 1434/2026, Federal Negarit Gazette No. 48, 30 July 2026 (official text)", sourceUrl: "https://www.mor.gov.et/domestic-law-proclamation",
+    },
+    {
       id: "vat_rate", topic: "vat", title: "VAT standard rate",
       inApp: pct(RATES.vatRate), reported: null, status: "unchecked",
       note: "In use. Not yet checked line by line against the current official text.",
@@ -64,7 +88,7 @@ export function ruleRegister(): Rule[] {
       inApp: "Reminders from the filing due date (Gregorian month)",
       reported: "Withheld employment income tax is due by the end of the month after the income month, counted in the Ethiopian calendar. For December pay that is about 7 or 8 February.",
       status: "unchecked",
-      note: "Birritu now also warns about this Ethiopian-calendar date. Confirm the exact day with the Ministry.",
+      note: "Birritu now also warns about this Ethiopian-calendar date, moved to Monday when it falls on a weekend. Confirm the exact day with the Ministry.",
       sourceName: "PwC Worldwide Tax Summaries: Ethiopia", sourceUrl: "https://taxsummaries.pwc.com/ethiopia/individual/tax-administration",
     },
   ];
@@ -89,5 +113,23 @@ export function payeDeadline(period: string): string {
   const e = jdnToEth(gToJdn(y, m, lastDay));
   let ey = e.y, em = e.m + 1;
   if (em > 13) { em = 1; ey += 1; }
-  return iso(jdnToG(ethToJdn(ey, em, ecLen(ey, em))));
+  return nextBusinessDay(iso(jdnToG(ethToJdn(ey, em, ecLen(ey, em)))));
+}
+
+/** A due date on a Saturday or Sunday moves to the next business day (Tax Administration Proclamation 983/2016, Article 83). Public holidays are not known to the app. */
+export function nextBusinessDay(isoDate: string): string {
+  const d = new Date(isoDate + "T00:00:00Z");
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Estimated late payment penalty (983/2016, Article 105): 5% of the unpaid tax for the first month or part of it,
+ * plus 2% for each further month or part of a month, never more than the tax itself. Interest (Article 37) is not included.
+ */
+export function latePenaltyEstimate(unpaidTax: number, daysLate: number): number {
+  if (unpaidTax <= 0 || daysLate <= 0) return 0;
+  const extraMonths = Math.max(0, Math.ceil(daysLate / 30) - 1);
+  const pct = Math.min(1, 0.05 + 0.02 * extraMonths);
+  return Math.round(unpaidTax * pct * 100) / 100;
 }
