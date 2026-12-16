@@ -796,7 +796,7 @@ function lawPanelHtml(law) {
         <div class="small muted">${u.effective_from ? `<span>Effective ${esc(u.effective_from)}</span> · ` : ""}<span>Published ${esc(u.published_at)}</span>${u.source_url ? " · " : ""}${u.source_url ? `<a href="${esc(u.source_url)}" target="_blank" rel="noopener noreferrer">${esc(u.source_name || "Source")}</a>` : ""}</div></div>`).join("")
     : `<p class="small muted">No open law updates.</p>`;
   const ruleHtml = law.rules.map((r) => `<div class="rule-row">
-      <div class="law-head"><b>${esc(r.title)}</b>${r.status === "review" ? pill("Check before relying on it", "warn") : r.status === "applied" ? pill("Updated, confirm with the gazette", "ok") : pill("Not yet verified", "muted")}</div>
+      <div class="law-head"><b>${esc(r.title)}</b>${r.status === "review" ? pill("Check before relying on it", "warn") : r.status === "verified" ? pill("Checked against the official text", "ok") : r.status === "applied" ? pill("Updated, confirm with the gazette", "ok") : pill("Not yet verified", "muted")}</div>
       <div class="rule-grid">
         <div><div class="rule-label">What the app uses</div><div class="small">${esc(r.inApp)}</div></div>
         <div><div class="rule-label">What a source reports</div><div class="small">${r.reported ? esc(r.reported) : `<span class="muted">Nothing different reported</span>`}</div></div>

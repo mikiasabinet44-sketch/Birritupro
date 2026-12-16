@@ -8,14 +8,14 @@
  */
 import { RATES } from "./taxEngine.js";
 
-export type RuleStatus = "unchecked" | "review" | "applied";
+export type RuleStatus = "unchecked" | "review" | "applied" | "verified";
 export interface Rule {
   id: string;
   topic: string;
   title: string;
   inApp: string;          // what the calculations use today
   reported: string | null; // what a source reports as the current rule, when it differs or adds detail
-  status: RuleStatus;      // review = a source reports a change the app has not made yet; applied = the app follows the new rule (from summaries)
+  status: RuleStatus;      // review = a source reports a change the app has not made yet; applied = the app follows the new rule (from summaries); verified = checked against the official text
   note: string;
   sourceName: string;
   sourceUrl: string;
@@ -33,18 +33,18 @@ export function ruleRegister(): Rule[] {
     {
       id: "income_tax_brackets", topic: "income_tax", title: "Employment income tax (monthly brackets)",
       inApp: "From July 2025: 0% up to ETB 2,000, 15% to 4,000, 20% to 7,000, 25% to 10,000, 30% to 14,000 and 35% above ETB 14,000 (Proclamation 1395/2025). Earlier months keep the 2016 brackets.",
-      reported: "The same brackets in the Grant Thornton, Chambers, DLA Piper and KPMG summaries (Article 11, effective 8 July 2025).",
-      status: "applied",
-      note: "Updated in the app. This follows law-firm summaries, not the gazette text, so confirm it against the official text or with your accountant.",
-      sourceName: "Grant Thornton summary of Proclamation 1395/2025 (not the law)", sourceUrl: "https://www.grantthornton.co.za/contentassets/ce5090787a8a45cd8a75112a822e8350/new-income-tax-amendment.pdf",
+      reported: "Article 11 of the official text has exactly these brackets. It applies to income derived from 8 July 2025.",
+      status: "verified",
+      note: "Checked against the official gazette text.",
+      sourceName: "Federal Negarit Gazette No. 64, 1 Sept 2025: Proclamation 1395/2025 (official text)", sourceUrl: "https://www.mor.gov.et/domestic-law-proclamation",
     },
     {
       id: "withholding", topic: "withholding", title: "Withholding tax on domestic payments",
       inApp: "From August 2025: 3% on a single payment for goods over ETB 20,000. Before that: 2% over ETB 10,000.",
-      reported: "3% on goods over ETB 20,000 and services over ETB 10,000; 30% when the supplier has no TIN or business licence; micro-enterprises, registered companies, government bodies and non-profits are excluded (Article 97, from 7 Aug 2025).",
-      status: "applied",
-      note: "Goods are tested payment by payment. The app does not yet separate services, check supplier TINs or apply the exclusions, so confirm the withholding before you file.",
-      sourceName: "Grant Thornton summary of Proclamation 1395/2025 (not the law)", sourceUrl: "https://www.grantthornton.co.za/contentassets/ce5090787a8a45cd8a75112a822e8350/new-income-tax-amendment.pdf",
+      reported: "Article 97: 3% of the gross payment for goods over ETB 20,000 in one transaction or supply contract, and for services over ETB 10,000 in one supply contract. 30% when the supplier gives no TIN and business licence. In force from 7 August 2025.",
+      status: "verified",
+      note: "Rate and thresholds are checked against the official text. The text excepts some payers (micro enterprises, government agencies and non-profit organisations among them) and says other taxpayers withhold when the Authority's directive requires it. The app does not know if your business must withhold, does not separate services, and does not check supplier TINs, so confirm these with the Authority.",
+      sourceName: "Federal Negarit Gazette No. 64, 1 Sept 2025: Proclamation 1395/2025 (official text)", sourceUrl: "https://www.mor.gov.et/domestic-law-proclamation",
     },
     {
       id: "vat_rate", topic: "vat", title: "VAT standard rate",

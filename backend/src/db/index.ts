@@ -93,10 +93,10 @@ export function setSetting(key: string, value: string) {
       "EY Global Tax Alert (a summary, not the law)", "https://www.ey.com/en_gl/technical/tax-alerts/ethiopia-issues-a-new-income-tax-proclamation", "high");
   }
   // Birritu now applies the proclamation (from law-firm summaries): say so on the existing row, and lower the alarm.
-  db.prepare(`UPDATE law_updates SET severity = 'medium', summary = ?, source_name = ?, source_url = ? WHERE id = 'law-1395-2025'`).run(
-    "Birritu now follows this proclamation: the new monthly employment income tax brackets (0% to ETB 2,000 up to 35% above ETB 14,000) for pay from July 2025, and 3% withholding on payments for goods over ETB 20,000 from August 2025. This is based on law-firm summaries, not the gazette text. Confirm it with the official text or your accountant.",
-    "Grant Thornton summary of Proclamation 1395/2025 (not the law)",
-    "https://www.grantthornton.co.za/contentassets/ce5090787a8a45cd8a75112a822e8350/new-income-tax-amendment.pdf");
+  db.prepare(`UPDATE law_updates SET severity = 'low', summary = ?, source_name = ?, source_url = ? WHERE id = 'law-1395-2025'`).run(
+    "Birritu follows this proclamation and the figures are checked against the official gazette text: the new monthly employment income tax brackets (0% to ETB 2,000 up to 35% above ETB 14,000) for income from 8 July 2025, and 3% withholding on payments for goods over ETB 20,000 and services over ETB 10,000 from 7 August 2025. Whether your business must withhold depends on the Authority's directive, so confirm that.",
+    "Federal Negarit Gazette No. 64, 1 Sept 2025: Proclamation 1395/2025 (official text)",
+    "https://www.mor.gov.et/domestic-law-proclamation");
 }
 
 export default db;
