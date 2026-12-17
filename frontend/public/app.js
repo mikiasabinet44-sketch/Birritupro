@@ -736,7 +736,7 @@ async function renderPayroll(view, initialTab = "employees") {
     try {
       await api("/payroll/runs", { method: "POST", body: { period: fd.get("period") } });
       toast("Payroll run created");
-      renderPayroll(view);
+      renderPayroll(view, "runs");
     } catch (err) { toast(err.message, true); }
   });
 
@@ -766,7 +766,7 @@ async function renderPayroll(view, initialTab = "employees") {
         try {
           await api(`/payroll/runs/${btn.dataset.id}/finalize`, { method: "POST" });
           toast("Run finalized — posted to ledger & tax filings");
-          renderPayroll(view);
+          renderPayroll(view, "runs");
         } catch (err) { toast(err.message, true); }
       };
     });
