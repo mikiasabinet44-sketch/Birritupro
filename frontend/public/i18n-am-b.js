@@ -1,6 +1,19 @@
 // Amharic (አማርኛ) words for Birritu, part 2: Sales & cash, Invoices, Staff pay, Taxes, Stock, e-Invoices, Ask your books, settings, and the customer pay page.
 window.AM_DICT = window.AM_DICT || {};
 Object.assign(window.AM_DICT, {
+  "VAT rate": "የተጨማሪ እሴት ታክስ መጠን",
+  "15% on taxable supplies": "ግብር በሚከፈልባቸው አቅርቦቶች ላይ 15%",
+  "Article 8: 15% on taxable supplies and 0% on zero-rated supplies (Article 9). Exempt supplies carry no VAT (Article 10).": "አንቀጽ 8፦ ግብር በሚከፈልባቸው አቅርቦቶች ላይ 15%፣ ዜሮ ተመን ባላቸው አቅርቦቶች ላይ 0% (አንቀጽ 9)። ከታክስ ነፃ የሆኑ አቅርቦቶች ተጨማሪ እሴት ታክስ አይጫንባቸውም (አንቀጽ 10)።",
+  "The 15% rate is checked against the official text. The app applies one rate per product line, so mark zero-rated and exempt products yourself.": "የ15% መጠኑ ከኦፊሴላዊው ጽሑፍ ጋር ተረጋግጧል። መተግበሪያው በያንዳንዱ የምርት መስመር አንድ መጠን ብቻ ይተገብራል፤ ስለዚህ ዜሮ ተመን ያላቸውንና ነፃ የሆኑ ምርቶችን እራስዎ ምልክት ያድርጉ።",
+  "Value Added Tax Proclamation 1341/2024, Federal Negarit Gazette No. 61, 21 Aug 2024 (official text)": "የተጨማሪ እሴት ታክስ አዋጅ ቁጥር 1341/2024፣ የፌዴራል ነጋሪት ጋዜጣ ቁጥር 61፣ ነሐሴ 21 ቀን 2024 (ኦፊሴላዊ ጽሑፍ)",
+  "VAT registration": "የተጨማሪ እሴት ታክስ ምዝገባ",
+  "Not checked by the app. Birritu assumes the business is registered when it adds VAT.": "መተግበሪያው አይፈትሽም። ብሪቱ ተጨማሪ እሴት ታክስ ሲጨምር ንግዱ እንደተመዘገበ ይገምታል።",
+  "Articles 12 and 13: a business must register when its taxable supplies in 12 months exceed ETB 2,000,000, or another amount set by the Ministry's directive. Voluntary registration is possible from ETB 1,000,000. Failing to register costs ETB 2,000 for each month (983/2016, Article 107).": "አንቀጽ 12 እና 13፦ ንግድ በ12 ወራት ውስጥ ግብር የሚከፈልባቸው አቅርቦቶቹ ከ2,000,000 ብር ሲበልጡ ወይም ሚኒስቴሩ በመመሪያ ያወጣው ሌላ መጠን ሲያልፉ መመዝገብ አለበት። በፈቃደኝነት መመዝገብ ከ1,000,000 ብር ይቻላል። አለመመዝገብ በየወሩ 2,000 ብር ያስቀጣል (983/2016፣ አንቀጽ 107)።",
+  "If your yearly sales are near ETB 2,000,000, ask the Authority about registering.": "ዓመታዊ ሽያጭዎ ወደ 2,000,000 ብር ቢቀርብ ስለ መመዝገብ ባለሥልጣኑን ይጠይቁ።",
+  "VAT return and payment": "የተጨማሪ እሴት ታክስ ተመላሽ ማስገባትና ክፍያ",
+  "Birritu reminds you on the 10th of the next month.": "ብሪቱ በሚቀጥለው ወር 10ኛ ቀን ያስታውስዎታል።",
+  "Articles 58 and 59: the return is due on or before the last day of the calendar month after the period, and the net VAT is due at the same time. A return is required even when nothing is payable. A tax invoice must be issued at the time of the supply (Article 52); small cash sales may use a simplified invoice or none unless the buyer asks, up to the amount in the regulations.": "አንቀጽ 58 እና 59፦ ተመላሹ ከጊዜው በኋላ ባለው የቀን መቁጠሪያ ወር የመጨረሻ ቀን ወይም ከዚያ በፊት መቅረብ አለበት፤ የተጣራው ታክስም በዚያው ጊዜ መከፈል አለበት። ምንም የሚከፈል ባይኖርም ተመላሽ ማቅረብ ግዴታ ነው። የታክስ ደረሰኝ አቅርቦቱ በሚፈጸምበት ጊዜ መሰጠት አለበት (አንቀጽ 52)፤ አነስተኛ የጥሬ ገንዘብ ሽያጮች እስከ ደንቡ እስከሚወስነው መጠን ድረስ ቀለል ያለ ደረሰኝ ሊጠቀሙ ወይም ገዢው ካልጠየቀ ምንም ላይሰጡ ይችላሉ።",
+  "The 10th is earlier than the legal date, so you have time to file. The text says \"calendar month\"; confirm with the Authority whether that means the Ethiopian calendar.": "10ኛው ቀን ከሕጋዊው ቀን ቀደም ያለ ስለሆነ ለማስገባት ጊዜ አለዎት። ጽሑፉ «የቀን መቁጠሪያ ወር» ይላል፤ ይህ የኢትዮጵያን ዘመን አቆጣጠር ማለት መሆኑን ከባለሥልጣኑ ጋር ያረጋግጡ።",
   "Late payment penalty and interest": "የዘገየ ክፍያ ቅጣትና ወለድ",
   "Overdue filings raise an alert that shows an estimated late penalty. Interest is not calculated.": "የዘገዩ ማስገቢያዎች የተገመተ የዘገየ ክፍያ ቅጣት የሚያሳይ ማስጠንቀቂያ ያስነሳሉ። ወለድ አይሰላም።",
   "Article 105: 5% of the unpaid tax for the first month or part of a month after the due date, then 2% for each further month or part of a month, up to the amount of the tax. Article 37: simple daily interest at the highest commercial lending rate of the previous quarter plus 15%. A due date on a Saturday, Sunday or public holiday moves to the next business day (Article 83).": "አንቀጽ 105፦ ከመክፈያ ቀኑ በኋላ ለመጀመሪያው ወር ወይም ለወር ክፍል ካልተከፈለው ግብር 5%፣ ከዚያ በኋላ ለእያንዳንዱ ተጨማሪ ወር ወይም የወር ክፍል 2%፣ ከግብሩ መጠን ሳያልፍ። አንቀጽ 37፦ ባለፈው ሩብ ዓመት ከነበረው ከፍተኛ የንግድ ብድር ወለድ መጠን ላይ 15% ተጨምሮ በየቀኑ የሚሰላ ቀላል ወለድ። መክፈያ ቀኑ ቅዳሜ፣ እሑድ ወይም የሕዝብ በዓል ላይ ቢውል ወደሚቀጥለው የሥራ ቀን ይዛወራል (አንቀጽ 83)።",
