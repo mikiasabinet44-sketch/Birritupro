@@ -32,6 +32,7 @@ ensureColumn("payment_events", "bill_id", "TEXT");
 ensureColumn("bills", "reg_irn", "TEXT");        // registration number from the e-invoicing system
 ensureColumn("bills", "reg_qr", "TEXT");
 ensureColumn("bills", "reg_mode", "TEXT");
+ensureColumn("bills", "reg_error", "TEXT");        // last registration failure, shown on the Tax documents panel
 ensureColumn("bills", "registered_at", "TEXT");                         // set when the payment settled a restaurant / shop bill                     // the sender's own id, used to make retries safe
 ensureColumn("transactions", "input_vat", "REAL NOT NULL DEFAULT 0");      // VAT paid on a purchase, claimable against output VAT
 ensureColumn("tax_filings", "detail", "TEXT");                             // JSON breakdown (e.g. output VAT, input VAT, net)

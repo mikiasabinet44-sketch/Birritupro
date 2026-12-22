@@ -1,6 +1,16 @@
 // Amharic (አማርኛ) words for Birritu, part 2: Sales & cash, Invoices, Staff pay, Taxes, Stock, e-Invoices, Ask your books, settings, and the customer pay page.
 window.AM_DICT = window.AM_DICT || {};
 Object.assign(window.AM_DICT, {
+  "Sales and invoices: tax registration": "ሽያጭና ደረሰኞች፡ የግብር ምዝገባ",
+  "Every paid sale and every invoice in one check": "እያንዳንዱ የተከፈለ ሽያጭና ደረሰኝ በአንድ ቦታ",
+  "Sales (tills and app)": "ሽያጭ (ከሽያጭ መመዝገቢያና ከመተግበሪያ)",
+  "Register everything now": "ሁሉንም አሁን መዝግብ",
+  "Register automatically every 5 minutes": "በየ5 ደቂቃው በራስ-ሰር መዝግብ",
+  "Not run yet.": "እስካሁን አልተካሄደም።",
+  "All registered": "ሁሉም ተመዝግበዋል",
+  "Automatic registration is on": "ራስ-ሰር ምዝገባ በርቷል",
+  "Automatic registration is off": "ራስ-ሰር ምዝገባ ጠፍቷል",
+
   "A reminder on the 10th of the next month, and a warning at the Ethiopian-calendar date below.": "በሚቀጥለው ወር 10ኛ ቀን ማስታወሻ፣ እንዲሁም ከታች ባለው የኢትዮጵያ ዘመን አቆጣጠር ቀን ማስጠንቀቂያ ይሰጣል።",
   "Article 97: whoever withholds tax must pay it to the Authority within 30 days after the end of the month in which the payment was made, and file the approved form with it. Article 96: the payer gives the person paid a receipt showing the tax withheld.": "አንቀጽ 97፦ ግብር የሚቆርጥ ሰው ክፍያው ከተፈጸመበት ወር በኋላ ባሉት 30 ቀናት ውስጥ ለባለሥልጣኑ መክፈልና በፀደቀው ቅጽ ማስታወቅ አለበት። አንቀጽ 96፦ ከፋዩ ለተከፋዩ የተቆረጠውን ግብር የሚያሳይ ደረሰኝ ይሰጣል።",
   "The 30 days follow the month of payment. Birritu counts months in the Ethiopian calendar and moves a weekend date to Monday. A pay month that straddles two Ethiopian months may be off by a few days, so confirm the exact day with the Authority.": "30ዎቹ ቀናት ክፍያው የተፈጸመበትን ወር ይከተላሉ። ብሪቱ ወራትን በኢትዮጵያ ዘመን አቆጣጠር ይቆጥራል፤ ቅዳሜና እሑድ ላይ የሚውል ቀንን ወደ ሰኞ ያዛውራል። ሁለት የኢትዮጵያ ወራትን የሚሸፍን የደመወዝ ወር በጥቂት ቀናት ሊለይ ይችላል፤ ስለዚህ ትክክለኛውን ቀን ከባለሥልጣኑ ጋር ያረጋግጡ።",

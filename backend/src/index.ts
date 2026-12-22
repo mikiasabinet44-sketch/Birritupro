@@ -27,6 +27,8 @@ import { einvoicesRouter } from "./routes/einvoices.js";
 import { settingsRouter } from "./routes/settings.js";
 import { aiRouter } from "./routes/ai.js";
 import { salesRouter } from "./routes/sales.js";
+import { taxDocsRouter } from "./routes/taxdocs.js";
+import { startAutoRegister } from "./lib/taxdocs.js";
 import { payRouter } from "./routes/pay.js";
 import { v1SalesRouter } from "./routes/v1sales.js";
 
@@ -50,6 +52,7 @@ const mounts: Array<{ prefix: string[]; router: Router }> = [
   { prefix: ["api", "settings"], router: settingsRouter },
   { prefix: ["api", "ai"], router: aiRouter },
   { prefix: ["api", "sales"], router: salesRouter },
+  { prefix: ["api", "tax-docs"], router: taxDocsRouter },
   { prefix: ["api", "pay"], router: payRouter },
   { prefix: ["api", "keys"], router: apiKeysRouter },
   { prefix: ["api", "_v1", "sales"], router: v1SalesRouter },
@@ -220,6 +223,7 @@ const server = http.createServer((req, res) => {
 });
 
 const PORT = process.env.PORT ? Number(process.env.PORT) : 4000;
+startAutoRegister();
 server.listen(PORT, () => {
   console.log(`Server listening on http://localhost:${PORT}`);
 });

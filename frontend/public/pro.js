@@ -142,9 +142,31 @@ async function renderInventory(view, tab = "stock") {
 
 const EI_PILL = { pending: "warn", registered: "ok", rejected: "danger", cancelled: "muted" };
 
+function taxDocsPanelHtml(t) {
+  const row = (label, s) => `<div class="stat"><div class="muted small">${label}</div><div class="stat-v">${s.registered} <span class="muted small">of ${s.total} registered</span></div>
+    <div class="small">${s.pending ? pill(`${s.pending} waiting`, "warn") : ""} ${s.failed ? pill(`${s.failed} failed`, "danger") : ""} ${!s.pending && !s.failed && s.total ? pill("All registered", "ok") : ""}</div></div>`;
+  const attention = t.documents.filter((d) => d.status !== "registered").slice(0, 12);
+  const last = t.lastRun ? `Last run ${esc(String(t.lastRun.ranAt).replace("T", " ").slice(0, 16))}: ${t.lastRun.registered} registered${t.lastRun.failed ? `, ${t.lastRun.failed} failed` : ""}.` : "Not run yet.";
+  return `
+    <div class="panel" id="taxdocs-panel"><div class="panel-head"><h3>Sales and invoices: tax registration</h3>
+      <span class="muted small">Every paid sale and every invoice in one check</span></div>
+      <div class="panel-body">
+        <div class="grid-cards" style="margin-bottom:12px">${row("Sales (tills and app)", t.summary.sales)}${row("Invoices", t.summary.invoices)}</div>
+        <div class="flex" style="gap:12px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-primary" id="td-run">Register everything now</button>
+          <label class="small"><input type="checkbox" id="td-auto" ${t.auto ? "checked" : ""}> Register automatically every 5 minutes</label>
+          <span class="muted small">${last}</span>
+        </div>
+        ${t.possibleDoubleEntries.length ? `<div class="notice notice-warn" style="margin-top:10px"><b>Possible double entry.</b> These look like the same sale recorded as both a sale and an invoice, so its VAT could be counted twice: ${t.possibleDoubleEntries.map((d) => `${esc(d.sale_number)} and ${esc(d.invoice_number)} (${money(d.total)})`).join("; ")}. Cancel one of each pair.</div>` : ""}
+        ${attention.length ? `<div style="margin-top:12px">${table(["Type", "Number", "Date", "Customer", "Total", "Status", "Reason"],
+          attention.map((d) => [d.kind === "sale" ? "Sale" : "Invoice", esc(d.number), esc(d.date), esc(d.customer ?? "—"), `<span class="num">${money(d.total)}</span>`,
+            pill(d.status === "failed" ? "failed" : "waiting", d.status === "failed" ? "danger" : "warn"), esc(d.error ?? "")]), "")}</div>` : ""}
+      </div></div>`;
+}
+
 async function renderEInvoices(view) {
-  const [mode, chain, list] = await Promise.all([api("/einvoices/mode"), api("/einvoices/verify-chain"), api("/einvoices")]);
-  view.innerHTML = `
+  const [mode, chain, list, taxdocs] = await Promise.all([api("/einvoices/mode"), api("/einvoices/verify-chain"), api("/einvoices"), api("/tax-docs")]);
+  view.innerHTML = taxDocsPanelHtml(taxdocs) + `
     <div class="notice ${mode.mode === "sandbox" ? "notice-warn" : ""}"><b>${mode.mode === "sandbox" ? "Sandbox mode" : "MoR mode"}.</b> ${esc(mode.note)}</div>
     <div class="flex" style="margin-bottom:14px">
       ${chain.intact ? pill(`Integrity chain intact · ${chain.documents} document(s)`, "ok") : pill(`Chain broken: ${chain.problems.length} problem(s)`, "danger")}
@@ -162,6 +184,20 @@ async function renderEInvoices(view) {
     </div>
     <div id="ei-detail"></div>`;
 
+  const runBtn = view.querySelector("#td-run");
+  if (runBtn) runBtn.onclick = async () => {
+    runBtn.disabled = true;
+    try {
+      const r = await api("/tax-docs/run", { method: "POST" });
+      toast(r.failed ? `${r.registered} registered, ${r.failed} failed: ${r.firstError}` : `${r.registered} registered`, !!r.failed);
+    } catch (err) { toast(err.message, true); }
+    renderEInvoices(view);
+  };
+  const autoBox = view.querySelector("#td-auto");
+  if (autoBox) autoBox.onchange = async () => {
+    try { await api("/tax-docs/auto", { method: "POST", body: { enabled: autoBox.checked } }); toast(autoBox.checked ? "Automatic registration is on" : "Automatic registration is off"); }
+    catch (err) { toast(err.message, true); autoBox.checked = !autoBox.checked; }
+  };
   view.querySelectorAll("[data-reg]").forEach((b) => (b.onclick = async () => {
     try { const r = await api(`/einvoices/${b.dataset.reg}/register`, { method: "POST" }); toast(`Registered · ${r.irn}`); renderEInvoices(view); }
     catch (err) { toast(err.message, true); }
