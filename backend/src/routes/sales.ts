@@ -133,7 +133,7 @@ salesRouter.get("/:id/receipt", (req, res) => {
 
 salesRouter.post("/:id/register", async (req, res) => {
   const out = await registerReceipt(req.params.id);
-  res.status(out.ok ? 200 : 422).json(out);
+  res.status(out.ok ? 200 : 422).json(out.ok ? out : { ...out, error: (out.errors ?? []).join("; ") || "The tax system rejected this receipt" });
 });
 
 salesRouter.get("/:id", (req, res) => {
