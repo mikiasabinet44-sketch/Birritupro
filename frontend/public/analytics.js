@@ -4,7 +4,7 @@
 
 const AN = { range: "3" };
 const AN_RANGES = [["1", "This month"], ["3", "3 months"], ["6", "6 months"], ["12", "12 months"], ["all", "All time"]];
-const AN_C = { in: "#0F5C4A", out: "#E8A33D", ink: "#14201B", grid: "#E4E0D5", muted: "#5B6B63", CBE: "#7B3A9C", TELEBIRR: "#0099DE", BOA: "#F2C230", NIB: "#1F6FB5", BERHAN: "#B3261E", OTHER: "#6F6A58" };
+const AN_C = { in: "#0F5C4A", out: "#E8A33D", ink: "#14201B", grid: "#E4E0D5", muted: "#5B6B63", CBE: "#7B3A9C", TELEBIRR: "#0099DE", BOA: "#F2C230", NIB: "#8B4A1F", BERHAN: "#0B3FB5", OTHER: "#6F6A58" };
 const AN_TAX = { vat: "VAT", withholding: "Withholding tax", income_tax_payroll: "Staff income tax", pension: "Pension" };
 
 function anShort(n) {
