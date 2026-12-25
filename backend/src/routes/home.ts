@@ -9,7 +9,7 @@ import { parsePeriod } from "../lib/period.js";
 export const homeRouter = createRouter();
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
-const LABELS: Record<string, string> = { CBE: "CBE", TELEBIRR: "Telebirr", BOA: "BOA", UNKNOWN: "Unrecognised sender" };
+const LABELS: Record<string, string> = { CBE: "CBE", TELEBIRR: "Telebirr", BOA: "BOA", NIB: "NIB", BERHAN: "Berhan", UNKNOWN: "Unrecognised sender" };
 
 /**
  * Where the money came from: money in and out per payment channel (CBE, Telebirr, BOA ...),
@@ -264,7 +264,7 @@ homeRouter.get("/notifications", (req, res) => {
 homeRouter.get("/provider", (req, res) => {
   const code = String(req.query.get("provider") ?? "").toUpperCase();
   const info = PROVIDERS.find((p) => p.code === code);
-  if (!info) throw new HttpError(400, "provider must be CBE, TELEBIRR or BOA");
+  if (!info) throw new HttpError(400, "provider must be CBE, TELEBIRR, BOA, NIB or BERHAN");
   const bc = branchClause(req);
   const rows = db.prepare(
     `SELECT id, amount, direction, counterparty_name, reference, balance_after, received_at, verification_status, matched_invoice_id

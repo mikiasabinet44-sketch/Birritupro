@@ -7,10 +7,10 @@ import { smartCategorize } from "./ai/learner.js";
 import { getAdapter, qrFor, canonicalJson, sha256, type EInvoicePayload } from "./einvoice.js";
 import { getSetting } from "../db/index.js";
 
-export const METHODS = ["cash", "telebirr", "cbe", "boa", "card"] as const;
+export const METHODS = ["cash", "telebirr", "cbe", "boa", "nib", "berhan", "card"] as const;
 export type Method = (typeof METHODS)[number];
-const DIGITAL = new Set<string>(["telebirr", "cbe", "boa"]); // money we can see arriving in a bank / wallet message
-const PROVIDER_OF: Record<string, Method> = { TELEBIRR: "telebirr", CBE: "cbe", BOA: "boa" };
+const DIGITAL = new Set<string>(["telebirr", "cbe", "boa", "nib", "berhan"]); // money we can see arriving in a bank / wallet message
+const PROVIDER_OF: Record<string, Method> = { TELEBIRR: "telebirr", CBE: "cbe", BOA: "boa", NIB: "nib", BERHAN: "berhan" };
 
 export interface LineInput { productId?: string | null; sku?: string; description?: string; name?: string; qty: number; unitPrice?: number; vatRate?: number }
 export interface BillInput {

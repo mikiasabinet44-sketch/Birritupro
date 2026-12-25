@@ -105,7 +105,7 @@ analyticsRouter.get("/", (req, res) => {
      WHERE parsed_ok = 1 AND direction = 'credit' AND verification_status NOT IN ('duplicate','rejected','unparsed') AND substr(received_at,1,10) >= ? AND substr(received_at,1,10) < ?${bw} GROUP BY p`, start, end, ...bp);
   const channelsTotal = prov.reduce((s, r) => s + r.v, 0);
   const channels = [
-    ...["CBE", "TELEBIRR", "BOA"].map((p) => ({ key: p, label: p === "TELEBIRR" ? "Telebirr" : p, value: round2(prov.find((r) => r.p === p)?.v ?? 0), count: prov.find((r) => r.p === p)?.n ?? 0 })),
+    ...["CBE", "TELEBIRR", "BOA", "NIB", "BERHAN"].map((p) => ({ key: p, label: p === "TELEBIRR" ? "Telebirr" : p === "BERHAN" ? "Berhan" : p, value: round2(prov.find((r) => r.p === p)?.v ?? 0), count: prov.find((r) => r.p === p)?.n ?? 0 })),
     { key: "OTHER", label: "Cash, invoices & other", value: round2(Math.max(0, cur.income - channelsTotal)), count: Math.max(0, cur.count - prov.reduce((s, r) => s + r.n, 0)) },
   ];
 

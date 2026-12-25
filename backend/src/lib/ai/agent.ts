@@ -19,10 +19,10 @@ export interface AgentReply extends AssistantReply { choices?: string[]; followU
 type ActionKind = "payout" | "expense" | "income" | "void_bill" | "bill_paid" | "invoice_paid" | "open_drawer" | "close_drawer";
 
 const money = (n: number) => `ETB ${round2(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const METHOD_LABEL: Record<string, string> = { cash: "cash", telebirr: "Telebirr", cbe: "CBE", boa: "BOA", card: "card" };
+const METHOD_LABEL: Record<string, string> = { cash: "cash", telebirr: "Telebirr", cbe: "CBE", boa: "BOA", nib: "NIB", berhan: "Berhan", card: "card" };
 
 const PERIOD_RE = /\b(today|yesterday|last month|this month|this year|year to date|ytd|last 90 days|last 30 days|quarter|last week|this week|past week)\b/g;
-const PROV_RE = /\b(telebirr|cbe|boa|abyssinia|commercial bank)\b/g;
+const PROV_RE = /\b(telebirr|cbe|boa|abyssinia|commercial bank|nib|berhan)\b/g;
 const TOPIC_RE = /spen|spent|expens|cost|sale|revenue|income|earn|profit|turnover|stock|inventory|reorder|payroll|salar|staff|employee|\btax|vat|owe|unpaid|outstanding|overdue|customer|e-?invoice|forecast|runway|anomal|unusual|cash|balance|who (paid|sent)|paid me|bill|till|drawer|branch|compare|how (many|much)|\\bleft\\b|remaining|on hand|in stock/;
 
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -98,7 +98,7 @@ function propose(kind: ActionKind, p: Record<string, any>, ctx: Ctx, branchId: s
         return ask("number", p.number ? `I can't find ${p.number}. Which bill?` : "Which bill was paid?", open.map((x) => `Bill ${Number(x.number.slice(5))} was paid${p.method ? " " + p.method : ""}`));
       }
       if (b.status !== "open") return fail(`${b.number} is already ${b.status === "paid" ? "paid" : "voided"}.`);
-      if (!p.method) return ask("method", `How did the customer pay ${b.number} (${money(b.total)})?`, ["Cash", "Telebirr", "CBE", "BOA", "Card"].map((m) => `Bill ${Number(b.number.slice(5))} was paid ${m.toLowerCase()}`));
+      if (!p.method) return ask("method", `How did the customer pay ${b.number} (${money(b.total)})?`, ["Cash", "Telebirr", "CBE", "BOA", "NIB", "Berhan", "Card"].map((m) => `Bill ${Number(b.number.slice(5))} was paid ${m.toLowerCase()}`));
       const digital = ["telebirr", "cbe", "boa"].includes(p.method);
       return card(`Mark ${b.number} paid`, [`Total: ${money(b.total)}`, `Paid with: ${METHOD_LABEL[p.method]}`, digital ? "I will wait for the real bank message and close the bill when it arrives (or now, if it already did)." : "It is booked as income now."], { ...p, number: b.number });
     }

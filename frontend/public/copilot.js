@@ -4,7 +4,7 @@
 //  - the copilot drawer             : a chat available on every page; reads the books, never changes them.
 // Relies on helpers from app.js (api, esc, money, table, navigate), resolved at call time.
 
-const SRC_COLORS = { CBE: "src-cbe", TELEBIRR: "src-tele", BOA: "src-boa", OTHER: "src-other" };
+const SRC_COLORS = { CBE: "src-cbe", TELEBIRR: "src-tele", BOA: "src-boa", NIB: "src-nib", BERHAN: "src-berhan", OTHER: "src-other" };
 const SUGGESTIONS = ["Who paid me today?", "Which channel brings in the most money?", "Who owes me money?", "What needs my attention?", "What should I reorder?"];
 
 function timeAgo(s) {

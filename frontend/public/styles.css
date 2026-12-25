@@ -203,7 +203,9 @@ code { background: var(--surface-alt); border: 1px solid var(--border); border-r
 .src-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .src-cbe { background: #6b2d8b; color: #fff; }      /* CBE: purple */
 .src-tele { background: #0099de; color: #fff; }     /* Telebirr: blue */
-.src-boa { background: #f2c230; color: #14201b; }   /* BOA: yellow (dark text for contrast) */
+.src-boa { background: #f2c230; color: #14201b; }
+.src-nib { background: #1f6fb5; color: #fff; }       /* NIB: blue */
+.src-berhan { background: #b3261e; color: #fff; }    /* Berhan: red */   /* BOA: yellow (dark text for contrast) */
 .src-other { background: #6f6a58; color: #fff; }
 .src-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .src-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface); display: flex; flex-direction: column; gap: 2px; }
@@ -316,6 +318,8 @@ code { background: var(--surface-alt); border: 1px solid var(--border); border-r
 .src-card.wc.src-cbe { --wc-a: #7b3a9c; --wc-b: #4b1d68; --wc-ink: #fff; }
 .src-card.wc.src-tele { --wc-a: #2fb4ee; --wc-b: #0877b5; --wc-ink: #fff; }
 .src-card.wc.src-boa { --wc-a: #f7d04a; --wc-b: #e2aa14; --wc-ink: #1d1a08; }
+.src-card.wc.src-nib { --wc-a: #2f86d1; --wc-b: #134f86; --wc-ink: #fff; }
+.src-card.wc.src-berhan { --wc-a: #c9423a; --wc-b: #7d1712; --wc-ink: #fff; }
 .src-card.wc.src-other { --wc-a: #7f7a66; --wc-b: #54503f; --wc-ink: #fff; }
 .wc > * { position: relative; z-index: 1; }
 .wc-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
@@ -545,6 +549,8 @@ code { background: var(--surface-alt); border: 1px solid var(--border); border-r
 .pocket-tab.on, .pf.on { background: #0f2b24; border-color: #0f2b24; color: #fff; }
 .pocket-hero { border-radius: 20px; padding: 22px; color: #fff; text-align: center; margin-bottom: 14px; background: linear-gradient(135deg, #7b3a9c, #4b1d68); }
 .pocket-hero.pk-telebirr { background: linear-gradient(135deg, #2fb4ee, #0877b5); }
+.pocket-hero.pk-nib { background: linear-gradient(135deg, #2f86d1, #134f86); }
+.pocket-hero.pk-berhan { background: linear-gradient(135deg, #c9423a, #7d1712); }
 .pocket-hero.pk-boa { background: linear-gradient(135deg, #f7d04a, #e2aa14); color: #1d1a08; }
 .pk-logo { width: 52px; height: 52px; margin: 0 auto 8px; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; font-weight: 800; color: #4b1d68; }
 .pk-logo img { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); object-fit: contain; background: #fff; }
@@ -559,6 +565,7 @@ code { background: var(--surface-alt); border: 1px solid var(--border); border-r
 .pk-day { margin: 16px 2px 6px; font-weight: 700; font-size: 14px; }
 .pk-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
 .pk-badge { flex: none; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 12px; background: #7b3a9c; }
+.pk-badge.pk-nib { background: #1f6fb5; } .pk-badge.pk-berhan { background: #b3261e; }
 .pk-badge.pk-telebirr { background: #0099de; } .pk-badge.pk-boa { background: #e2aa14; color: #1d1a08; }
 .pk-mid { flex: 1; min-width: 0; overflow-wrap: anywhere; } .pk-amt { font-weight: 700; white-space: nowrap; }
 @media (max-width: 700px) { .pocket-stats { grid-template-columns: repeat(2, 1fr); } .pk-big { font-size: 32px; } }
@@ -662,6 +669,8 @@ html[lang="am"] .nav-item span, html[lang="am"] .btn, html[lang="am"] .tab-btn, 
 .pt-logo { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; background: #fff; flex: none; }
 .pocket-tab.on.pt-cbe { background: #6b2f86; border-color: #6b2f86; }
 .pocket-tab.on.pt-telebirr { background: #0877b5; border-color: #0877b5; }
+.pocket-tab.on.pt-nib { background: #1f6fb5; border-color: #1f6fb5; }
+.pocket-tab.on.pt-berhan { background: #b3261e; border-color: #b3261e; }
 .pocket-tab.on.pt-boa { background: #e2aa14; border-color: #e2aa14; color: #1d1a08; }
 .pk-badge { position: relative; overflow: hidden; }
 .pk-badge img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }

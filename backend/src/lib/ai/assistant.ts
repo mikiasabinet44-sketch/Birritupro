@@ -188,11 +188,11 @@ export function answerOffline(question: string, branchId: string | null): Assist
     const prefixLen = today ? 10 : 7;
     const since = today ? todayStr() : todayStr().slice(0, 7);
     const when = today ? "today" : "this month";
-    const prov = /telebirr/.test(q) ? "TELEBIRR" : /\bcbe\b|commercial bank/.test(q) ? "CBE" : /\bboa\b|abyssinia/.test(q) ? "BOA" : null;
+    const prov = /telebirr/.test(q) ? "TELEBIRR" : /\bcbe\b|commercial bank/.test(q) ? "CBE" : /\bboa\b|abyssinia/.test(q) ? "BOA" : /\bnib\b/.test(q) ? "NIB" : /berhan/.test(q) ? "BERHAN" : null;
     const pw = prov ? " AND provider = ?" : "";
     const pp = prov ? [prov] : [];
     const base = `FROM payment_events WHERE parsed_ok = 1 AND amount IS NOT NULL AND direction != 'debit' AND verification_status NOT IN ('duplicate','rejected','unparsed') AND substr(received_at,1,${prefixLen}) = ?${pw}${bw}`;
-    const names: Record<string, string> = { CBE: "CBE", TELEBIRR: "Telebirr", BOA: "BOA", UNKNOWN: "Unrecognised sender" };
+    const names: Record<string, string> = { CBE: "CBE", TELEBIRR: "Telebirr", BOA: "BOA", NIB: "NIB", BERHAN: "Berhan", UNKNOWN: "Unrecognised sender" };
     if (/\bwho\b|list|payers|from whom/.test(q)) {
       const rows = db.prepare(`SELECT substr(received_at,1,16) AS at, provider, COALESCE(NULLIF(TRIM(counterparty_name),''),'Unnamed sender') AS who, amount ${base} ORDER BY received_at DESC LIMIT 15`).all(since, ...pp, ...bp) as any[];
       if (!rows.length) return reply(`No payments received ${when}${prov ? ` via ${names[prov]}` : ""} for ${scope}.`);

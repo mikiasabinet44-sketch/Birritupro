@@ -247,7 +247,7 @@ async function renderTransactions(view) {
   const prov = window.TXN_PROVIDER || "";
   { const ph = document.getElementById("period-host"); if (ph) ph.hidden = !!prov; } // the month filter applies to the all-transactions list only
   const txns = prov ? [] : Period.filter(await api("/transactions"), "date");
-  const tabsHtml = `<div class="pocket-tabs" role="tablist">${[["", "All transactions"], ["CBE", "Commercial Bank"], ["TELEBIRR", "Telebirr"], ["BOA", "Bank of Abyssinia"]]
+  const tabsHtml = `<div class="pocket-tabs" role="tablist">${[["", "All transactions"], ["CBE", "Commercial Bank"], ["TELEBIRR", "Telebirr"], ["BOA", "Bank of Abyssinia"], ["NIB", "NIB Bank"], ["BERHAN", "Berhan Bank"]]
     .map(([k, l]) => `<button type="button" role="tab" aria-selected="${prov === k}" class="pocket-tab${prov === k ? " on" : ""}${k ? " pt-" + k.toLowerCase() : ""}" data-prov="${k}">${k ? `<img class="pt-logo" src="/logos/${k.toLowerCase()}.png" alt="" onerror="this.remove()">` : ""}${l}</button>`).join("")}</div>`;
   const bindTabs = () => view.querySelectorAll("[data-prov]").forEach((b) => (b.onclick = () => { window.TXN_PROVIDER = b.dataset.prov; renderTransactions(view); }));
   if (prov) {
@@ -377,7 +377,7 @@ async function renderPayments(view) {
         <form id="sms-form">
           <div class="form-grid">
             <div><label>Provider (optional — auto-detected if omitted)</label>
-              <select name="provider"><option value="">Auto-detect</option><option>CBE</option><option>TELEBIRR</option><option>BOA</option></select>
+              <select name="provider"><option value="">Auto-detect</option><option>CBE</option><option>TELEBIRR</option><option>BOA</option><option>NIB</option><option>BERHAN</option></select>
             </div>
           </div>
           <label>Raw SMS text</label>

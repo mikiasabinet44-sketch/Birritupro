@@ -1,6 +1,6 @@
 // Sales: bills for restaurants / hotels / shops, the cash drawer, and the POS connection.
 const SL = { tab: "bills", lines: [{}], mode: null };
-const SL_METHODS = [["cash", "Cash"], ["telebirr", "Telebirr"], ["cbe", "CBE"], ["boa", "BOA"], ["card", "Card"]];
+const SL_METHODS = [["cash", "Cash"], ["telebirr", "Telebirr"], ["cbe", "CBE"], ["boa", "BOA"], ["nib", "NIB"], ["berhan", "Berhan"], ["card", "Card"]];
 const SL_LABEL = Object.fromEntries(SL_METHODS);
 const slMoney = (n) => money(n);
 const slTime = (s) => (s ? String(s).slice(0, 16).replace("T", " ") : "");

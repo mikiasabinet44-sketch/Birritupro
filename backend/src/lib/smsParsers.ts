@@ -3,14 +3,14 @@
  *
  * IMPORTANT / LIMITATION: Banks and telcos change their SMS wording without
  * notice and do not publish a stable spec. These parsers are written against
- * the most commonly reported CBE, Telebirr and Bank of Abyssinia (BOA)
+ * the most commonly reported CBE, Telebirr, Bank of Abyssinia (BOA), NIB and Berhan
  * notification formats as of early 2026, using a set of fallback regexes so
  * minor wording changes still extract the key fields. Treat anything the
  * parser could not fully read as "unparsed" and let a human confirm it
  * instead of silently dropping or mis-posting it.
  */
 
-export type Provider = "CBE" | "TELEBIRR" | "BOA" | "UNKNOWN";
+export type Provider = "CBE" | "TELEBIRR" | "BOA" | "NIB" | "BERHAN" | "UNKNOWN";
 
 export interface ParsedSms {
   provider: Provider;
@@ -46,11 +46,16 @@ export function detectProvider(raw: string, sender?: string): Provider {
   if (sender) {
     const s = sender.toLowerCase().replace(/[^a-z]/g, "");
     if (s.includes("telebirr")) return "TELEBIRR";
+    if (s.includes("nib")) return "NIB";
+    if (s.includes("berhan")) return "BERHAN";
     if (s.includes("cbe")) return "CBE";
     if (s.includes("boa") || s.includes("abyssinia")) return "BOA";
   }
   const t = raw.toLowerCase();
   if (t.includes("telebirr")) return "TELEBIRR";
+  // NIB and Berhan are checked before CBE: a Berhan message names the sending bank (e.g. "CBETETAA"), which contains "cbe".
+  if (/\bnib\b/.test(t) || t.includes("nibbank")) return "NIB";
+  if (t.includes("berhan")) return "BERHAN";
   if (t.includes("commercial bank of ethiopia") || t.includes("cbe") || /\bebirr\b/.test(t)) return "CBE";
   if (t.includes("bank of abyssinia") || t.includes("boa") || t.includes("abyssinia")) return "BOA";
   return "UNKNOWN";
@@ -146,6 +151,45 @@ function parseBoa(raw: string): ParsedSms {
   };
 }
 
+/**
+ * NIB sample formats (credit and debit):
+ *  "Dear Customer your Account ****1483 has been Credited with ETB 2,000.00 On 10 NOV 2026 Ref: FT26314CCFT9.
+ *   Your Current Balance is ETB 10,691.33. ... Thank you for Banking with NIB!"
+ *  "Dear Customer your Account ****1483 has been Debited with ETB3.00 for Mobile Monthly Subscription Fee
+ *   including VAT(15%) ETB0.37 ... On 15 NOV 2026. Ref:FT26320K0QD3. Your Current Balance is ETB 639.24. ..."
+ * The message does not name the payer, so a credit has no counterparty; a debit carries the reason ("for ...").
+ */
+function parseNib(raw: string): ParsedSms {
+  const m = raw.match(/(credited|debited)\s+with\s*(?:ETB|Birr)?\s*([\d,]+(?:\.\d+)?)/i);
+  const amount = num(m?.[2]);
+  const direction: "credit" | "debit" = m ? (m[1].toLowerCase() === "debited" ? "debit" : "credit") : "credit";
+  const counterpartyName = direction === "debit"
+    ? raw.match(/\bfor\s+(.{3,70}?)(?:\s+including\b|\s*\.?\s*On\s+\d)/i)?.[1]?.trim()
+    : undefined;
+  const balanceAfter = num(raw.match(/(?:current\s+)?balance\s+is\s*(?:ETB|Birr)?\s*([\d,]+(?:\.\d+)?)/i)?.[1]);
+  const reference = raw.match(/\bref(?:erence)?\s*[:\-]?\s*([A-Z0-9]{6,})/i)?.[1];
+  const txnTime = raw.match(/\bon\s+(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})/i)?.[1];
+  return { provider: "NIB", parsedOk: amount !== undefined, amount, currency: "ETB", counterpartyName, reference, balanceAfter, txnTime, direction };
+}
+
+/**
+ * Berhan sample format:
+ *  "Dear Maranata, A/C No. 103082XXXXX82 has been credited ETB 19,200 on 25-Dec-2026. Reference is 17981816885640856924.
+ *   Balance is ETB 19,247.57. IPS Transaction From CBETETAA . Berhan Stress Free Banking https://..."
+ * The "From" part is the sending bank's code, not a person, so it is shown as "Transfer from <code>".
+ */
+function parseBerhan(raw: string): ParsedSms {
+  const m = raw.match(/(credited|debited)\s*(?:with\s*)?(?:ETB|Birr)\s*([\d,]+(?:\.\d+)?)/i);
+  const amount = num(m?.[2]);
+  const direction: "credit" | "debit" = m ? (m[1].toLowerCase() === "debited" ? "debit" : "credit") : "credit";
+  const from = raw.match(/transaction\s+(?:from|to)\s+([A-Za-z0-9]{4,})/i)?.[1];
+  const counterpartyName = from ? `${direction === "debit" ? "Transfer to" : "Transfer from"} ${from.toUpperCase()}` : undefined;
+  const balanceAfter = num(raw.match(/balance\s+is\s*(?:ETB|Birr)?\s*([\d,]+(?:\.\d+)?)/i)?.[1]);
+  const reference = raw.match(/reference\s+is\s+([A-Z0-9]{6,})/i)?.[1] ?? raw.match(/\bref(?:erence)?\s*[:\-]?\s*([A-Z0-9]{6,})/i)?.[1];
+  const txnTime = raw.match(/\bon\s+(\d{1,2}[\/\-][A-Za-z0-9]{2,3}[\/\-]\d{2,4})/i)?.[1];
+  return { provider: "BERHAN", parsedOk: amount !== undefined, amount, currency: "ETB", counterpartyName, reference, balanceAfter, txnTime, direction };
+}
+
 export function parseSms(raw: string, providerHint?: Provider, sender?: string): ParsedSms {
   const provider = providerHint && providerHint !== "UNKNOWN" ? providerHint : detectProvider(raw, sender);
   switch (provider) {
@@ -155,6 +199,10 @@ export function parseSms(raw: string, providerHint?: Provider, sender?: string):
       return parseTelebirr(raw);
     case "BOA":
       return parseBoa(raw);
+    case "NIB":
+      return parseNib(raw);
+    case "BERHAN":
+      return parseBerhan(raw);
     default:
       return { provider: "UNKNOWN", parsedOk: false };
   }

@@ -36,6 +36,27 @@ ensureColumn("bills", "reg_error", "TEXT");        // last registration failure,
 ensureColumn("bills", "registered_at", "TEXT");                         // set when the payment settled a restaurant / shop bill                     // the sender's own id, used to make retries safe
 ensureColumn("transactions", "input_vat", "REAL NOT NULL DEFAULT 0");      // VAT paid on a purchase, claimable against output VAT
 ensureColumn("tax_filings", "detail", "TEXT");                             // JSON breakdown (e.g. output VAT, input VAT, net)
+
+// ---- Migration: allow the NIB and Berhan providers in older databases ----
+// SQLite cannot change a CHECK constraint, so an existing payment_events table is rebuilt once with the wider list.
+{
+  const row = db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'payment_events'`).get() as { sql: string } | undefined;
+  if (row && !row.sql.includes("'BERHAN'")) {
+    const widened = row.sql.replace("'CBE','TELEBIRR','BOA','UNKNOWN'", "'CBE','TELEBIRR','BOA','NIB','BERHAN','UNKNOWN'");
+    if (widened !== row.sql) {
+      db.exec("PRAGMA foreign_keys = OFF");
+      try {
+        db.exec("BEGIN");
+        db.exec(widened.replace(/CREATE TABLE\s+(?:IF NOT EXISTS\s+)?"?payment_events"?/i, "CREATE TABLE payment_events_new"));
+        db.exec("INSERT INTO payment_events_new SELECT * FROM payment_events");
+        db.exec("DROP TABLE payment_events");
+        db.exec("ALTER TABLE payment_events_new RENAME TO payment_events");
+        db.exec("COMMIT");
+      } catch (e) { try { db.exec("ROLLBACK"); } catch { /* nothing to undo */ } throw e; }
+      finally { db.exec("PRAGMA foreign_keys = ON"); }
+    }
+  }
+}
 db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS uq_payment_external ON payment_events(channel, external_id) WHERE external_id IS NOT NULL`);
 
 /** Every installation has exactly one head office; it is the default branch for anything not explicitly assigned. */

@@ -38,12 +38,12 @@ CREATE TABLE IF NOT EXISTS transactions (
 );
 
 -- ========================================================================
--- Payment verification (SMS ingestion from CBE / Telebirr / BOA)
+-- Payment verification (SMS ingestion from CBE / Telebirr / BOA / NIB / Berhan)
 -- ========================================================================
 
 CREATE TABLE IF NOT EXISTS payment_events (
   id TEXT PRIMARY KEY,
-  provider TEXT NOT NULL CHECK (provider IN ('CBE','TELEBIRR','BOA','UNKNOWN')),
+  provider TEXT NOT NULL CHECK (provider IN ('CBE','TELEBIRR','BOA','NIB','BERHAN','UNKNOWN')),
   sender TEXT,                                 -- raw SMS sender ID/address, if the forwarder supplied one
   raw_text TEXT NOT NULL,
   received_at TEXT NOT NULL DEFAULT (datetime('now')),

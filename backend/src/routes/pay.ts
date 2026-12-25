@@ -19,7 +19,7 @@ function limited(req: { raw: any }, max: number): boolean {
 
 const business = () => getSetting("company_name") || "Birritu";
 const accounts = () => PROVIDERS.map((p) => ({ code: p.code, label: p.label, account: p.account }));
-const METHOD_OF: Record<string, Method> = { CBE: "cbe", TELEBIRR: "telebirr", BOA: "boa" };
+const METHOD_OF: Record<string, Method> = { CBE: "cbe", TELEBIRR: "telebirr", BOA: "boa", NIB: "nib", BERHAN: "berhan" };
 
 function product(id: string) {
   const p = db.prepare(`SELECT id, name, sell_price, vat_rate FROM products WHERE id = ? AND active = 1`).get(id) as any;

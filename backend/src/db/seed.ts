@@ -211,7 +211,7 @@ oct.forEach((o, i) => {
 });
 
 // ---- Payments through the real pipeline (CBE, Telebirr, BOA) ----
-const pay = (p: { provider: "CBE" | "TELEBIRR" | "BOA"; amount: number; name?: string; ref: string; ago: number; branch: string; direction?: "credit" | "debit"; unreadable?: boolean; bal?: number }) => {
+const pay = (p: { provider: "CBE" | "TELEBIRR" | "BOA" | "NIB" | "BERHAN"; amount: number; name?: string; ref: string; ago: number; branch: string; direction?: "credit" | "debit"; unreadable?: boolean; bal?: number }) => {
   const date = daysAgo(p.ago);
   const parsed = p.unreadable
     ? { provider: p.provider, parsedOk: false }
@@ -237,6 +237,9 @@ runInTransaction(() => {
   pay({ provider: "TELEBIRR", amount: 4500, name: "Yonas Hardware", ref: "DKP3A91", ago: 0, branch: "BOLE", bal: 46300 });
   pay({ provider: "CBE", amount: 9600, name: "Hana Furniture", ref: "FT26318K2P", ago: 0, branch: "BOLE", bal: 164900 });      // no invoice for this amount: review
   pay({ provider: "BOA", amount: 750, ref: "UI0001", ago: 0, branch: "BOLE", bal: 97200 });                                    // no payer name, fits two invoices: review
+  pay({ provider: "NIB", amount: 6200, ref: "FT26318NIB1", ago: 2, branch: "BOLE", bal: 18400 });                               // NIB messages do not name the payer: review
+  pay({ provider: "NIB", amount: 3, name: "Mobile Monthly Subscription Fee", ref: "FT26320N0D3", ago: 1, branch: "BOLE", direction: "debit", bal: 18397 });
+  pay({ provider: "BERHAN", amount: 19200, name: "Transfer from CBETETAA", ref: "17981816885640856924", ago: 0, branch: "BOLE", bal: 19247.57 });
   pay({ provider: "CBE", amount: 3200, name: "Cement supplier", ref: "FT26316M8T", ago: 1, branch: "BOLE", direction: "debit", bal: 161700 });
   pay({ provider: "TELEBIRR", amount: 1200, name: "Yonas Hardware", ref: "DKP3A91", ago: 1, branch: "BOLE" });     // same reference twice: blocked as a duplicate
   pay({ provider: "TELEBIRR", amount: 0, ref: "UNREAD1", ago: 2, branch: "BOLE", unreadable: true });
